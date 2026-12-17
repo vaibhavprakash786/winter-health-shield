@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App, { routes } from './App'
 import sample from '../public/mock/conditions.json'
@@ -10,13 +10,53 @@ afterEach(() => {
 })
 
 function openRoute(path: string) {
+  vi.stubGlobal('scrollTo', vi.fn())
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 }
 
 it.each(routes)('renders $path with emergency access', ({ path, title }) => {
   openRoute(path)
-  expect(screen.getByRole('heading').textContent).toBe(title)
-  expect(screen.getByRole('link', { name: /112/ }).getAttribute('href')).toBe('tel:112')
+  expect(screen.getByRole('heading', { level: 1 }).textContent)
+    .toBe(path === '/' ? 'A colder tomorrow. A more prepared you.' : title)
+  const header = within(screen.getByRole('banner'))
+  expect(header.getByRole('link', { name: /112/ }).getAttribute('href')).toBe('tel:112')
+  if (['/profile', '/dashboard', '/forecast', '/family', '/emergency'].includes(path)) {
+    expect(screen.getByRole('link', { current: 'page' }).textContent).toBe(title)
+  }
+})
+
+it('explains the prototype and identifies both simulated previews', () => {
+  openRoute('/')
+  expect(screen.getByText(/Personalized winter precautions/)).toBeTruthy()
+  expect(screen.getByText('Simulated')).toBeTruthy()
+  expect(screen.getByText(/Simulated example · Fictional profile/)).toBeTruthy()
+  expect(screen.getByText(/does not diagnose medical conditions/)).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull()
+})
+
+it.each([['Get started', 'Register'], ['Log in', 'Log in']])('opens %s', async (label, heading) => {
+  openRoute('/')
+  fireEvent.click(within(screen.getByRole('banner')).getByText(label))
+  expect(await screen.findByRole('heading', { name: heading })).toBeTruthy()
+})
+
+it('links to existing sections and registration from the hero and final invitation', () => {
+  openRoute('/')
+  for (const link of screen.getAllByRole('link', { name: /Features|How it works|Skip to content|View sample advisory/ })) {
+    expect(document.querySelector((link as HTMLAnchorElement).hash)).toBeTruthy()
+  }
+  const actions = within(screen.getByRole('main')).getAllByRole('link', { name: 'Get started' })
+  expect(actions.map(link => link.getAttribute('href'))).toEqual(['/register', '/register'])
+})
+
+it('opens the mobile menu and restores focus on Escape', () => {
+  openRoute('/')
+  const toggle = screen.getByRole('button', { name: 'Menu' })
+  fireEvent.click(toggle)
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.keyDown(screen.getByText('Log in'), { key: 'Escape' })
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(toggle)
 })
 
 it('handles missing routes', () => {

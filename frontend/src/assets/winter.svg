@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 680" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b9def7"/><stop offset=".58" stop-color="#f2fbff"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#eff7fc"/><stop offset=".37" stop-color="#eff7fc" stop-opacity=".97"/>
+      <stop offset=".74" stop-color="#e7f5ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#76a9d3"/><stop offset="1" stop-color="#e1f3ff"/>
+    </linearGradient>
+    <g id="fir">
+      <path fill="currentColor" d="M0 0 -10 35 -5 33 -17 60 -9 57 -24 85 -14 82 -30 112 0 105 30 112 14 82 24 85 9 57 17 60 5 33 10 35Z"/>
+      <path fill="#e7f6ff" d="M0 0 -10 35 1 26 10 35ZM-5 34 -17 60 -2 49 17 60 7 40 9 49 0 39 -8 47ZM-9 58 -24 85 -5 74 0 78 9 74 24 85 13 65 14 73 0 61 -14 74Z"/>
+    </g>
+    <g id="grove">
+      <use href="#fir" transform="scale(.7)"/><use href="#fir" x="34" y="-35"/>
+      <use href="#fir" transform="translate(65 13) scale(.6)"/>
+      <use href="#fir" transform="translate(92 -11) scale(.85)"/>
+    </g>
+    <pattern id="snow" width="167" height="143" patternUnits="userSpaceOnUse" fill="white">
+      <circle cx="23" cy="17" r="3"/><circle cx="84" cy="94" r="2"/>
+      <circle cx="141" cy="60" r="4"/><circle cx="38" cy="126" r="1.6"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1440V680H0Z"/>
+  <circle cx="1244" cy="141" r="98" fill="#fff" opacity=".28"/>
+  <circle cx="1244" cy="141" r="74" fill="#fff9e7"/>
+  <path fill="#fff" d="M350 485 700 197 787 262 934 119 1185 350 1393 177 1440 230V680H350Z"/>
+  <path fill="#c1def3" d="M700 197 787 262 739 317 754 258ZM934 119 1185 350 1007 261 971 199 990 244ZM1393 177 1440 230V380L1369 249 1383 256Z"/>
+  <path fill="url(#ridge)" d="M260 540 620 372 697 392 857 242 1040 430 1224 368 1290 298 1327 307 1440 250V680H260Z"/>
+  <path fill="#f7fcff" d="M697 392 857 242 983 371 898 307 912 340 855 273 821 333 820 308Z"/>
+  <path fill="#8db8d9" d="M0 540Q340 404 793 523T1440 367V680H0Z"/>
+  <g color="#629bc6">
+    <use href="#grove" x="1300" y="410"/><use href="#grove" x="1400" y="360"/>
+    <use href="#grove" x="1200" y="459"/><use href="#grove" x="674" y="462"/>
+  </g>
+  <path fill="#f8fcff" d="M0 565Q511 417 938 557T1440 476V680H0Z"/>
+  <g color="#356f9c">
+    <use href="#grove" transform="translate(1260 520) scale(1.5)"/>
+    <use href="#grove" transform="translate(1350 410) scale(2.4)"/>
+    <use href="#grove" transform="translate(600 520) scale(1.45)"/>
+  </g>
+  <path fill="#d2eafb" d="M0 650Q390 503 807 590T1440 536V680H0Z"/>
+  <path fill="url(#mist)" d="M0 0H1440V680H0Z"/>
+  <path fill="url(#snow)" d="M0 0H1440V680H0Z"/>
+  <path fill="white" d="M0 651Q320 600 724 650T1440 602V680H0Z"/>
+</svg>

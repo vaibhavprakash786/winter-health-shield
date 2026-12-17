@@ -18,4 +18,35 @@
   .panel { @apply rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-7; }
   .control { @apply inline-flex min-h-12 items-center gap-3 rounded-xl px-4 py-2 font-semibold; }
   .nav-item { @apply flex hover:bg-ice aria-[current=page]:bg-ocean aria-[current=page]:text-white; }
+  .wrap { @apply mx-auto w-[90%] max-w-[1240px]; }
+  .block-space { @apply py-14 lg:py-20; }
+  .primary {
+    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-xl bg-ocean px-6 py-3 font-semibold text-white shadow-sm hover:bg-navy;
+  }
+  .eyebrow { @apply flex items-center gap-2 text-base font-bold tracking-widest text-pine uppercase; }
+  .heading { @apply mt-4 mb-5 text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl; }
+  .links a { @apply inline-flex min-h-12 items-center hover:underline; }
+  footer :focus-visible { @apply outline-white; }
+  .winter {
+    background: var(--color-ice) url('./assets/winter.svg') center bottom / 100% 100% no-repeat;
+  }
+  .steps li:not(:last-child)::after {
+    content: "";
+    @apply absolute top-6 left-6 h-full border-l-2 border-dashed border-blue-300 md:h-auto md:w-full md:border-t-2 md:border-l-0;
+  }
+  @media (width < 64rem) {
+    .winter {
+      background-image: linear-gradient(var(--color-ice), transparent 28%), url('./assets/winter.svg');
+      background-size: 170% 52%;
+      background-position: right bottom;
+    }
+  }
+  @media (width < 40rem) {
+    #public-menu { order: 2; }
+    button[aria-controls="public-menu"] { @apply gap-1 px-1 text-base; }
+    header a[href="/"] svg { width: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
 }
