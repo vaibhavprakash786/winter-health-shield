@@ -8,7 +8,7 @@ function CallToAction() {
   return (
     <section className="block-space wrap text-center">
       <h2 className="heading">Make a winter plan of your own</h2>
-      <p>Creating your health profile will be the first step. Registration is coming soon.</p>
+      <p>Try demo registration and create a temporary profile using fictional details.</p>
       <Link className="primary mt-7" to="/register">Get started <ArrowRight aria-hidden /></Link>
     </section>
   )

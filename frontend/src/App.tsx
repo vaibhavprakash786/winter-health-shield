@@ -5,6 +5,9 @@ import { ConditionsPreview } from './ConditionsPreview'
 import AppLayout from './layouts/AppLayout'
 import PublicLayout from './layouts/PublicLayout'
 import LandingPage from './pages/LandingPage'
+import AuthPage from './pages/AuthPage'
+import ProfilePage from './pages/ProfilePage'
+import { DemoProvider } from './DemoProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
   { path: '/', title: 'Home', icon: House },
@@ -29,24 +32,24 @@ function Placeholder({ title }: { title?: string }) {
 }
 
 export default function App() {
-  function placeholders(isPublic: boolean) {
-    return routes.filter(route => route.path !== '/' && !!route.public === isPublic)
-      .map(({ path, title }) => (
-        <Route key={path} path={path} element={<Placeholder title={title} />} />
-      ))
-  }
-
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route index element={<LandingPage />} />
-        {placeholders(true)}
-      </Route>
-      <Route element={<AppLayout routes={routes} />}>
-        {placeholders(false)}
-        {import.meta.env.DEV && <Route path="/dev/conditions" element={<ConditionsPreview />} />}
-        <Route path="*" element={<Placeholder />} />
-      </Route>
-    </Routes>
+    <DemoProvider>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<LandingPage />} />
+          <Route path="/register" element={<AuthPage key="register" register />} />
+          <Route path="/login" element={<AuthPage key="login" />} />
+        </Route>
+        <Route element={<AppLayout routes={routes} />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          {routes.filter(route => !route.public && !['/', '/profile'].includes(route.path))
+            .map(({ path, title }) => (
+              <Route key={path} path={path} element={<Placeholder title={title} />} />
+            ))}
+          {import.meta.env.DEV && <Route path="/dev/conditions" element={<ConditionsPreview />} />}
+          <Route path="*" element={<Placeholder />} />
+        </Route>
+      </Routes>
+    </DemoProvider>
   )
 }

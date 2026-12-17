@@ -1,7 +1,12 @@
 import { HeartPulse, Phone } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useDemo } from '../DemoProvider'
+import { useEffect } from 'react'
 
 export default function AppLayout({ routes }: { routes: typeof import("../App").routes }) {
+  const { session, logout } = useDemo()
+  const location = useLocation()
+  useEffect(() => window.scrollTo(0, 0), [location])
   return (
     <>
       <a href="#content" className="sr-only focus:not-sr-only focus:bg-white">Skip to content</a>
@@ -10,6 +15,7 @@ export default function AppLayout({ routes }: { routes: typeof import("../App").
           <span className="flex items-center gap-3 text-2xl font-bold">
             <HeartPulse className="text-pine" size={32} aria-hidden />Winter Heart Shield
           </span>
+          {session && <button className="control text-ocean underline" onClick={logout}>Log out of demo</button>}
           <a className="control bg-emergency text-white" href="tel:112">
             <Phone aria-hidden /> India emergency · 112
           </a>
@@ -23,7 +29,7 @@ export default function AppLayout({ routes }: { routes: typeof import("../App").
             </NavLink>
           ))}
         </nav>
-        <main id="content" tabIndex={-1} className="max-md:row-start-1">
+        <main id="content" tabIndex={-1} className="min-w-0 max-md:row-start-1">
           <Outlet />
         </main>
       </div>

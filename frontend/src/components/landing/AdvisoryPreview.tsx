@@ -9,7 +9,7 @@ export default function AdvisoryPreview() {
           <p className="eyebrow text-teal-200">Simulated example · Fictional profile</p>
           <h2 className="heading">A different plan for Meera’s morning</h2>
           <p className="max-w-md text-xl">{example.profile}</p>
-          <p className="mt-5 max-w-md">Tomorrow’s unusually cold start could put extra strain on her heart during her walk.
+          <p className="mt-5 max-w-md">An unusually cold start could put extra strain on her heart during her walk.
             Here’s the advisory she might see the evening before.</p>
         </div>
         <article className="panel text-navy">

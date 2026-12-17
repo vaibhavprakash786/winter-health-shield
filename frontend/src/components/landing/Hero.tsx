@@ -8,7 +8,7 @@ export default function Hero() {
       <div className="wrap grid items-center gap-12 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-24">
         <div>
           <p className="eyebrow"><Snowflake aria-hidden /> Winter heart health</p>
-          <h1 className="my-6 text-[clamp(2.25rem,5vw,4.6rem)] leading-[1.07] font-bold tracking-[-.055em]">
+          <h1 className="my-6 text-[clamp(2.25rem,4.8vw,4.25rem)] leading-[1.07] font-bold tracking-[-.055em] text-balance">
             A colder tomorrow. <span className="block text-ocean">A more prepared you.</span>
           </h1>
           <p className="max-w-xl text-xl text-slate-700 sm:text-2xl sm:leading-relaxed">
@@ -23,7 +23,7 @@ export default function Hero() {
         </div>
         <aside aria-label="Advisory preview" className="w-full max-w-[25rem] justify-self-center rounded-3xl border border-white bg-white p-6 shadow-[0_22px_60px_#174e8130] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold">Tomorrow morning</h2>
+            <h2 className="text-xl font-bold">Morning outlook</h2>
             <span className="rounded-full bg-ice px-3 py-1 text-base font-semibold text-ocean">Simulated</span>
           </div>
           <div className="my-5 flex items-center gap-6 text-6xl font-semibold tracking-tight">

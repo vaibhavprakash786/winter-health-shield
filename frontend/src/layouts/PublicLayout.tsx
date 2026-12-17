@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, Phone, X } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useDemo } from '../DemoProvider'
 
 function Brand() {
   return (
@@ -25,6 +26,7 @@ function SectionLinks() {
 }
 
 function Navbar() {
+  const { session, logout } = useDemo()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   return (
@@ -43,8 +45,13 @@ function Navbar() {
         <nav id="public-menu" aria-label="Main" onClick={() => setOpen(false)}
           className={`links w-full flex-col font-semibold lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-4 xl:gap-8 ${open ? 'flex' : 'hidden'}`}>
           <SectionLinks />
-          <Link className="xl:ml-5" to="/login">Log in</Link>
-          <Link className="primary" to="/register">Get started <ArrowRight aria-hidden size={20}/></Link>
+          {session ? <>
+            <Link to="/profile">Profile</Link>
+            <button className="control text-ocean underline" onClick={logout}>Log out of demo</button>
+          </> : <>
+            <Link className="xl:ml-5" to="/login">Log in</Link>
+            <Link className="primary" to="/register">Get started <ArrowRight aria-hidden size={20}/></Link>
+          </>}
         </nav>
         <a className="control bg-red-50 text-emergency hover:underline max-lg:order-first max-lg:w-full max-lg:justify-center"
           href="tel:112" aria-label="India emergency, call 112">
@@ -89,7 +96,7 @@ export default function PublicLayout() {
   return <>
     <a className="sr-only focus:not-sr-only focus:bg-white" href="#content">Skip to content</a>
     <Navbar key={location.key} />
-    <main id="content" tabIndex={-1} className={location.pathname === '/' ? '' : 'wrap min-h-[55vh] py-16'}>
+    <main id="content" tabIndex={-1} className={location.pathname === '/' ? '' : 'wrap min-h-[55vh] py-6 lg:py-16'}>
       <Outlet />
     </main>
     <Footer />

@@ -24,6 +24,14 @@ export function ProblemSection() {
           </div>
         ))}
       </div>
+      <div className="links mt-6 flex flex-wrap gap-x-6 text-base text-ocean underline">
+        <a href="https://www.bhf.org.uk/informationsupport/support/practical-support/will-cold-weather-affect-my-heart-condition">
+          British Heart Foundation — Cold weather and your heart
+        </a>
+        <a href="https://www.epa.gov/pmcourse/frequent-questions-about-particle-pollution">
+          US EPA — Particle pollution and health
+        </a>
+      </div>
     </section>
   )
 }
@@ -53,7 +61,8 @@ export function FeaturesSection() {
       <div className="wrap block-space">
         <p className="eyebrow">Features</p>
         <h2 className="heading">Support for everyday winter decisions</h2>
-        <p>This is a prototype. All features except emergency calling are planned.</p>
+        <p>Try demo registration and profile setup now. Emergency calling is available.
+          Live monitoring, personalized advice and alerts are planned.</p>
         <ul className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
         </ul>
