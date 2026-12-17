@@ -61,6 +61,7 @@ export function useSubmission() {
     timer.current = window.setTimeout(async () => {
       try {
         await action()
+        setBusy(false)
       } catch {
         setErrors({ form: 'Could not complete this demo step. Please try again.' })
         setBusy(false)

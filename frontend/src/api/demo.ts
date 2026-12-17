@@ -1,3 +1,5 @@
+import { createHistory } from './notifications'
+
 export interface LoginInput { email: string }
 export interface RegistrationInput extends LoginInput { name: string }
 export type DemoSession = RegistrationInput
@@ -33,10 +35,12 @@ export interface ProfileResponse { profile: HealthProfile | null }
 export interface ProfileService {
   get(): ProfileResponse
   save(profile: HealthProfile): Promise<ProfileResponse>
+  updateNotifications(input: Notifications): Promise<ProfileResponse>
   clear(): void
 }
 
 export function createDemoServices() {
+  const history = createHistory()
   let session: DemoSession | null = null
   let profile: HealthProfile | null = null
 
@@ -46,7 +50,14 @@ export function createDemoServices() {
       profile = input
       return { profile }
     },
-    clear() { profile = null },
+    async updateNotifications(notifications) {
+      if (!profile) throw new Error('Missing demo profile')
+      return profiles.save({ ...profile, notifications })
+    },
+    clear() {
+      profile = null
+      history.clear()
+    },
   }
 
   const auth: AuthService = {
@@ -68,5 +79,5 @@ export function createDemoServices() {
       profiles.clear()
     },
   }
-  return { auth, profiles }
+  return { auth, profiles, history }
 }

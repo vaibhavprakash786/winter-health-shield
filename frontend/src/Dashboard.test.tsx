@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { category } from './api/dashboard'
 import { useDemo } from './DemoProvider'
+import { createHistory } from './api/notifications'
 import type { HealthProfile } from './api/demo'
 import type { Scenario } from './data/dashboardScenarios'
 
@@ -23,6 +24,8 @@ const profile: HealthProfile = {
 function open(saved: HealthProfile | null = profile) {
   vi.stubGlobal('scrollTo', vi.fn())
   vi.mocked(useDemo).mockReturnValue({
+    updateNotifications: vi.fn(),
+    history: createHistory(),
     session: null, profile: saved, logout: vi.fn(), login: vi.fn(), register: vi.fn(), save: vi.fn(),
   })
   render(<MemoryRouter initialEntries={['/dashboard']}><App /></MemoryRouter>)

@@ -9,6 +9,8 @@ import AuthPage from './pages/AuthPage'
 import ProfilePage from './pages/ProfilePage'
 import DashboardPage from './pages/DashboardPage'
 import ForecastPage from './pages/ForecastPage'
+import FamilyPage from './pages/FamilyPage'
+import EmergencyPage from './pages/EmergencyPage'
 import { DemoProvider } from './DemoProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
@@ -22,13 +24,12 @@ export const routes: { path: string; title: string; icon: LucideIcon; public?: b
   { path: '/emergency', title: 'Emergency assistance', icon: Phone },
 ]
 
-function Placeholder({ title }: { title?: string }) {
+function NotFound() {
   return (
     <section className="panel">
       <p className="font-semibold text-pine">Development preview</p>
-      <h1 className="my-3 text-3xl font-bold">{title ?? 'Page not found'}</h1>
-      {title ? <p>This page is still in development.</p> :
-        <Link className="control bg-ocean text-white" to="/">Return home</Link>}
+      <h1 className="my-3 text-3xl font-bold">Page not found</h1>
+      <Link className="control bg-ocean text-white" to="/">Return home</Link>
     </section>
   )
 }
@@ -46,12 +47,10 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/forecast" element={<ForecastPage />} />
-          {routes.filter(route => !route.public && !['/', '/profile', '/dashboard', '/forecast'].includes(route.path))
-            .map(({ path, title }) => (
-              <Route key={path} path={path} element={<Placeholder title={title} />} />
-            ))}
+          <Route path="/family" element={<FamilyPage />} />
+          <Route path="/emergency" element={<EmergencyPage />} />
           {import.meta.env.DEV && <Route path="/dev/conditions" element={<ConditionsPreview />} />}
-          <Route path="*" element={<Placeholder />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </DemoProvider>

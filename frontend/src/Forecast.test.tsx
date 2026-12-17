@@ -6,6 +6,7 @@ import { dashboardService, type DashboardResponse } from './api/dashboard'
 import { timeline } from './api/timeline'
 import { scenarioTime, type Scenario } from './data/dashboardScenarios'
 import { useDemo } from './DemoProvider'
+import { createHistory } from './api/notifications'
 
 vi.mock('./DemoProvider', async original => ({
   ...await original<typeof import('./DemoProvider')>(), useDemo: vi.fn(),
@@ -17,6 +18,8 @@ vi.mock('./components/dashboard/TemperatureChart', () => ({ default: () => null 
 function open(path = '/forecast', complete = true) {
   vi.stubGlobal('scrollTo', vi.fn())
   vi.mocked(useDemo).mockReturnValue({
+    updateNotifications: vi.fn(),
+    history: createHistory(),
     session: null, logout: vi.fn(), save: vi.fn(), register: vi.fn(), login: vi.fn(),
     profile: complete ? {
       name: 'Sam Example', city: 'Pune', age: 68, conditions: [], activity: 'Morning',

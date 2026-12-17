@@ -20,6 +20,7 @@ export function ProfileSummary({ profile }: { profile: HealthProfile }) {
         <h2 className="mb-3 flex items-center gap-2 text-xl font-bold"><Users aria-hidden />Family notifications</h2>
         <p className="font-semibold text-pine">{notifications.enabled ? 'Requested in demo mode' : 'Notifications disabled'}</p>
         {notifications.enabled && !notifications.email && <p>Contact information not provided.</p>}
+        {notifications.enabled && notifications.email && <p>Contact configured · Unverified</p>}
         <p>No messages are sent in this demo.</p>
         <Link className="control text-ocean underline" to="/family">View family care</Link>
       </section>
