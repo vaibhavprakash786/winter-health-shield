@@ -7,16 +7,17 @@ import PublicLayout from './layouts/PublicLayout'
 import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/AuthPage'
 import ProfilePage from './pages/ProfilePage'
+import DashboardPage from './pages/DashboardPage'
 import { DemoProvider } from './DemoProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
   { path: '/', title: 'Home', icon: House },
   { path: '/login', title: 'Log in', icon: LogIn, public: true },
   { path: '/register', title: 'Register', icon: UserPlus, public: true },
-  { path: '/profile', title: 'Health profile', icon: ClipboardList },
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
   { path: '/forecast', title: 'Forecast and advisories', icon: CloudSun },
   { path: '/family', title: 'Family care', icon: Users },
+  { path: '/profile', title: 'Health profile', icon: ClipboardList },
   { path: '/emergency', title: 'Emergency assistance', icon: Phone },
 ]
 
@@ -42,7 +43,8 @@ export default function App() {
         </Route>
         <Route element={<AppLayout routes={routes} />}>
           <Route path="/profile" element={<ProfilePage />} />
-          {routes.filter(route => !route.public && !['/', '/profile'].includes(route.path))
+          <Route path="/dashboard" element={<DashboardPage />} />
+          {routes.filter(route => !route.public && !['/', '/profile', '/dashboard'].includes(route.path))
             .map(({ path, title }) => (
               <Route key={path} path={path} element={<Placeholder title={title} />} />
             ))}

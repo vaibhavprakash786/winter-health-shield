@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 function start(path: string) {
-  vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal('scrollTo', vi.fn(async () => {}))
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 }
 
@@ -156,11 +156,13 @@ it('resumes a completed demo and forgets the session and profile on logout', asy
   click('Continue')
   click('Confirm and save')
   await screen.findByRole('heading', { name: 'Dashboard' })
+  click('Switch demo account')
   click('Log in')
   click('Use demo account')
   await screen.findByRole('heading', { name: 'Dashboard' })
   click('Log out of demo')
   expect(screen.queryByText('Log out of demo')).toBeNull()
+  expect(screen.queryByText(/Sam Example/)).toBeNull()
   click('Log in')
   click('Use demo account')
   await screen.findByLabelText('Age')
