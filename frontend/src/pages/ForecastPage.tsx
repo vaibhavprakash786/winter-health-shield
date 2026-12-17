@@ -1,0 +1,50 @@
+import { ArrowLeft } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useDemo } from '../DemoProvider'
+import { EnvironmentalPanel, ScenarioSelector } from '../context/EnvironmentalProvider'
+import { ist } from '../api/dashboard'
+import { PrecautionsList } from '../components/dashboard/AdvisoryCard'
+import AdvisoryTimeline from '../components/forecast/AdvisoryTimeline'
+import ForecastExplorer from '../components/forecast/ForecastExplorer'
+
+export default function ForecastPage() {
+  const { profile } = useDemo()
+  return (
+    <div className="space-y-5">
+      <Link to="/dashboard" className="inline-flex min-h-12 items-center gap-2 font-semibold text-ocean hover:underline">
+        <ArrowLeft aria-hidden /> Back to dashboard
+      </Link>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 wrap-anywhere">
+          <h1 className="text-3xl font-bold">Forecast and advisories</h1>
+          <p className="mt-2">Explore a simulated week and plan for changes ahead.</p>
+          {profile && <p className="font-semibold">Profile city · {profile.city}</p>}
+        </div>
+        {profile && <ScenarioSelector />}
+      </div>
+      {profile ? <EnvironmentalPanel activity={profile.activity}>
+        {({ advisory, forecast, meta, forecastIssued, coldSpell }) => <>
+          <AdvisoryTimeline advisory={advisory} clock={meta.clock} />
+          <section className="rounded-2xl border border-blue-100 bg-white shadow-sm">
+            <div className="space-y-2 border-b border-blue-100 p-5 sm:p-7">
+              <h2 className="text-2xl font-bold">Why this advisory?</h2>
+              <p>{advisory.explanation}</p>
+              <p className="font-semibold text-pine">{advisory.factors.join(' · ')}</p>
+              <p>Your outdoor preference · {advisory.activity}</p>
+            </div>
+            <PrecautionsList items={advisory.precautions} />
+            <div className="px-5 pb-5 text-base text-slate-700 sm:px-7">
+              <p>{meta.source} · {advisory.id} · Forecast issued {forecastIssued ? ist(forecastIssued) : 'unavailable'}</p>
+              <p>Forecasts can change. Check local updates before making plans.</p>
+            </div>
+          </section>
+          <ForecastExplorer days={forecast} advisory={advisory} coldSpell={coldSpell} />
+        </>}
+      </EnvironmentalPanel> : <section className="panel">
+        <h2 className="text-2xl font-bold">Set up your demo profile</h2>
+        <p className="my-4">Use fictional details to explore the forecast. Refreshing clears your progress.</p>
+        <Link className="primary" to="/profile">Create profile</Link>
+      </section>}
+    </div>
+  )
+}

@@ -21,18 +21,37 @@ export const tips = {
 export const scenarioTime = '2026-12-18T18:00:00+05:30'
 export const observation = '2026-12-18T17:45:00+05:30'
 export const oldObservation = '2026-12-17T06:00:00+05:30'
-export const forecastDates = ['19 Dec', '20 Dec', '21 Dec', '22 Dec', '23 Dec']
+export const forecastDates = [19, 20, 21, 22, 23, 24, 25].map(day => `2026-12-${day}T00:00:00+05:30`)
+
+// Fictional forecast samples, independent of observed readings.
+export const futureAir = {
+  polluted: [265, 241, 208, 182, 176, 140, 125],
+  clear: [55, 49, 62, 73, 81, 59, 51],
+}
+export const dailyWeather = {
+  cold: {
+    highs: [14, 16, 18, 20, 21, 22, 22],
+    descriptions: ['Dense fog', 'Misty', 'Cloudy', 'Clear', 'Hazy', 'Clear', 'Sunny'],
+    hours: [[4, 8, 14, 10], [5, 10, 16, 12]],
+  },
+  mild: {
+    highs: [23, 24, 22, 24, 25, 24, 23],
+    descriptions: ['Partly cloudy', 'Clear', 'Cloudy', 'Sunny', 'Hazy', 'Clear', 'Sunny'],
+    hours: [[12, 17, 23, 18], [13, 18, 24, 19]],
+  },
+}
+export const hoursIST = ['06', '10', '14', '18']
 
 const mild = {
   temperatureC: 17, feelsLike: 16, description: 'Partly cloudy', humidity: 61, wind: 6,
-  lows: [12, 13, 11, 13, 14], coldSpell: false,
+  lows: [12, 13, 11, 13, 14, 13, 12], coldSpell: false,
 }
 const cold = {
   temperatureC: 9, feelsLike: 6, description: 'Cold and misty', humidity: 82, wind: 14,
-  lows: [4, 5, 8, 10, 11], coldSpell: true,
+  lows: [4, 5, 8, 10, 11, 12, 12], coldSpell: true,
 }
-const clear = { aqi: 48, pm25: 29 }
-const polluted = { aqi: 254, pm25: 107 }
+const clear = { aqi: 48, pm25: 29, outlook: futureAir.clear }
+const polluted = { aqi: 254, pm25: 107, outlook: futureAir.polluted }
 
 interface Fixture {
   weather: typeof mild

@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage'
 import AuthPage from './pages/AuthPage'
 import ProfilePage from './pages/ProfilePage'
 import DashboardPage from './pages/DashboardPage'
+import ForecastPage from './pages/ForecastPage'
 import { DemoProvider } from './DemoProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
@@ -44,7 +45,8 @@ export default function App() {
         <Route element={<AppLayout routes={routes} />}>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          {routes.filter(route => !route.public && !['/', '/profile', '/dashboard'].includes(route.path))
+          <Route path="/forecast" element={<ForecastPage />} />
+          {routes.filter(route => !route.public && !['/', '/profile', '/dashboard', '/forecast'].includes(route.path))
             .map(({ path, title }) => (
               <Route key={path} path={path} element={<Placeholder title={title} />} />
             ))}

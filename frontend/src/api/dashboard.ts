@@ -1,6 +1,6 @@
 import type { Conditions } from './conditions'
 import type { HealthProfile } from './demo'
-import { fixtures, forecastDates, observation, oldObservation, scenarioTime, tips,
+import { fixtures, forecastDates, observation, oldObservation, scenarioTime, tips, dailyWeather, hoursIST,
   type Scenario } from '../data/dashboardScenarios'
 
 export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'> {
@@ -12,7 +12,16 @@ export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'>
 export interface AirQuality extends Pick<Conditions, 'aqi' | 'scale' | 'observedAt'> {
   pm25?: number
 }
-export interface ForecastEntry { date: string; lowC: number }
+export interface HourlyForecastEntry { at: string; temperatureC: number; feelsLike?: number }
+export interface ForecastEntry {
+  at: string
+  date: string
+  lowC: number
+  highC?: number
+  description?: string
+  hourly?: HourlyForecastEntry[]
+  air?: Pick<AirQuality, 'aqi' | 'scale' | 'pm25'>
+}
 export interface Advisory {
   id: string
   level: string
@@ -36,6 +45,7 @@ export interface DashboardResponse {
   weather?: Weather
   air?: AirQuality
   forecast?: ForecastEntry[]
+  forecastIssued?: string
   coldSpell?: boolean
   advisory?: Advisory
 }
@@ -67,16 +77,32 @@ export const dashboardService: DashboardService = {
     const observedAt = scenario === 'stale' ? oldObservation : observation
     const { lows, coldSpell, ...conditions } = sample.weather
     const weather = { ...conditions, observedAt }
-    const air: AirQuality = { ...sample.air, observedAt, scale: 'India National AQI' }
+    const { outlook, ...particles } = sample.air
+    const air: AirQuality = { ...particles, observedAt, scale: 'India National AQI' }
     const age = Date.parse(meta.clock) - Date.parse(observedAt)
     if (!Number.isFinite(age) || age < 0 || !category(air.aqi, air.scale) ||
         ![weather.temperatureC, weather.feelsLike, weather.wind, weather.humidity].every(Number.isFinite) ||
         lows.length !== forecastDates.length || !lows.every(Number.isFinite)) return { meta }
     if (age >= 3600000) return { meta: { ...meta, freshness: 'stale' }, weather, air }
 
+    const daily = coldSpell ? dailyWeather.cold : dailyWeather.mild
     return {
       meta: { ...meta, freshness: 'recent' }, weather, air, coldSpell,
-      forecast: lows.map((lowC, index) => ({ date: forecastDates[index]!, lowC })),
+      forecastIssued: scenarioTime,
+      forecast: lows.map((lowC, index) => {
+        const at = forecastDates[index]!
+        const aqi = outlook[index]
+        return {
+          at, lowC, highC: daily.highs[index], description: daily.descriptions[index],
+          date: new Date(at).toLocaleDateString('en-GB', {
+            timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short',
+          }),
+          air: aqi == null ? undefined : { aqi, scale: air.scale },
+          hourly: daily.hours[index]?.map((temperatureC, i) => ({
+            at: at.replace('T00', 'T' + hoursIST[i]), temperatureC,
+          })),
+        }
+      }),
       advisory: {
         id: 'PAT-1812-' + scenario.toUpperCase(), issued: scenarioTime,
         start: '2026-12-19T05:00:00+05:30',

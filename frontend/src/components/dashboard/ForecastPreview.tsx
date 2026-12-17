@@ -1,18 +1,20 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import type { ForecastEntry } from '../../api/dashboard'
+import type { Advisory, ForecastEntry } from '../../api/dashboard'
+import { overlaps } from '../../api/timeline'
 
 const TemperatureChart = lazy(() => import('./TemperatureChart'))
 
-export default function ForecastPreview({ days, coldSpell, city }: {
-  days: ForecastEntry[]; coldSpell?: boolean; city: string
+export default function ForecastPreview({ days, coldSpell, city, advisory }: {
+  days: ForecastEntry[]; coldSpell?: boolean; city: string; advisory: Advisory
 }) {
+  const affected = coldSpell ? days.filter(day => overlaps(day, advisory)) : []
   return (
     <section className="panel min-w-0">
       <h2 className="text-xl font-bold">Five-day lows · {city}</h2>
       <p>Simulated forecast in °C</p>
-      {coldSpell && <p className="font-semibold text-warning">Cold spell · {days[0]?.date} – {days[1]?.date}</p>}
+      {!!affected.length && <p className="font-semibold text-warning">Cold spell · {affected.map(day => day.date).join(', ')}</p>}
       <div aria-hidden className="mx-[10%] mt-5 h-32">
         <Suspense fallback={null}><TemperatureChart days={days} /></Suspense>
       </div>

@@ -3,7 +3,7 @@ import { ist, type Advisory } from '../../api/dashboard'
 
 const icons = { clock: Clock, air: Wind, layers: Shirt, care: HeartPulse, check: Search }
 
-function PrecautionsList({ items }: { items: Advisory['precautions'] }) {
+export function PrecautionsList({ items }: { items: Advisory['precautions'] }) {
   return (
     <div className="p-5 sm:p-7">
       <h3 className="mb-4 text-xl font-bold">Suggested precautions</h3>

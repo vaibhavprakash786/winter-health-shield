@@ -1,0 +1,97 @@
+import { lazy, Suspense, useState } from 'react'
+import { Clock, Wind } from 'lucide-react'
+import { category, type Advisory, type ForecastEntry } from '../../api/dashboard'
+import { overlaps } from '../../api/timeline'
+
+const DailyForecastChart = lazy(() => import('./DailyForecastChart'))
+
+function degrees(value?: number) {
+  return Number.isFinite(value) ? value + '°C' : 'Unavailable'
+}
+
+function HourlyForecast({ day }: { day: ForecastEntry }) {
+  return <>
+    <h4 className="my-4 flex items-center gap-2 font-bold"><Clock aria-hidden />Hourly forecast · IST</h4>
+    {day.hourly?.length ?
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {day.hourly.map(hour => (
+          <li key={hour.at} className="rounded-xl bg-white p-3 text-center">
+            <time dateTime={hour.at}>{new Date(hour.at).toLocaleTimeString('en-IN', {
+              timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit',
+            })}</time>
+            <strong className="block text-xl text-ocean">{degrees(hour.temperatureC)}</strong>
+            {hour.feelsLike != null && <span>Feels like {degrees(hour.feelsLike)}</span>}
+          </li>
+        ))}
+      </ul> : <p>Hourly forecast unavailable for this date.</p>}
+  </>
+}
+
+function AirForecast({ days }: { days: ForecastEntry[] }) {
+  return (
+    <section className="panel">
+      <h2 className="flex items-center gap-3 text-2xl font-bold"><Wind aria-hidden /> Air quality forecast</h2>
+      <p className="my-3">Simulated India National AQI · Longer bars mean higher pollution on a 0–500 scale.</p>
+      <ul className="divide-y divide-blue-100">
+        {days.map(({ date, air }) => {
+          const label = air && category(air.aqi, air.scale)
+          return (
+            <li key={date} className="grid grid-cols-[5rem_1fr] items-center gap-2 py-3 sm:grid-cols-[5rem_1fr_12rem]">
+              <strong>{date}</strong>
+              {air && label ? <>
+                <div aria-hidden className="h-3 rounded-full bg-ice">
+                  <div style={{ width: air.aqi / 5 + '%' }} className="h-full rounded-full bg-ocean" />
+                </div>
+                <span className="max-sm:col-span-2 sm:text-right">{air.aqi} · {label}
+                  {air.pm25 != null && <span className="block">PM2.5 {air.pm25} µg/m³</span>}
+                </span>
+              </> : <span>Unavailable</span>}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+export default function ForecastExplorer({ days, advisory, coldSpell }: {
+  days: ForecastEntry[]; advisory: Advisory; coldSpell?: boolean
+}) {
+  const [selected, choose] = useState(days[0]!)
+  const air = selected.air
+  const band = air && category(air.aqi, air.scale)
+  const coldDays = coldSpell ? days.filter(day => overlaps(day, advisory)) : []
+  return <>
+    <section className="panel">
+      <h2 className="text-2xl font-bold">Seven-day temperature forecast</h2>
+      <div className="my-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+        <span className="text-ocean">━ Minimum °C</span>
+        <span className="text-pine">┅ Maximum °C</span>
+        {!!coldDays.length && <span className="rounded bg-orange-100 px-2 text-warning">
+          Cold spell · {coldDays.map(day => day.date).join(', ')}
+        </span>}
+      </div>
+      <Suspense fallback={<p role="status">Loading chart…</p>}>
+        <DailyForecastChart days={days} selected={selected} coldDays={coldDays} choose={choose} />
+      </Suspense>
+      <p className="my-3">Select a date for details. Values show the low and high.</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+        {days.map(day => (
+          <button key={day.at} aria-pressed={day.at === selected.at} onClick={() => choose(day)}
+            className="rounded-xl border border-blue-200 px-1 py-3 text-base hover:border-ocean aria-pressed:bg-ocean aria-pressed:text-white">
+            <strong className="block text-lg">{day.date}</strong>
+            {degrees(day.lowC)} / {degrees(day.highC)}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite" className="mt-6 rounded-2xl bg-ice p-4 sm:p-6">
+        <h3 className="mb-2 text-xl font-bold">{selected.date} · {selected.description ?? 'Description unavailable'}</h3>
+        <p>Low {degrees(selected.lowC)} · High {degrees(selected.highC)}</p>
+        <p>{air && band ? `${air.scale} forecast · ${air.aqi} (${band})` : 'AQI forecast unavailable'}</p>
+        {overlaps(selected, advisory) && <p className="font-semibold text-warning">{advisory.title}</p>}
+        <HourlyForecast day={selected} />
+      </div>
+    </section>
+    <AirForecast days={days} />
+  </>
+}

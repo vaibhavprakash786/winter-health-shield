@@ -1,6 +1,7 @@
 import { HeartPulse, Menu, Phone } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useDemo } from '../DemoProvider'
+import { EnvironmentalProvider } from '../context/EnvironmentalProvider'
 import { useEffect, useRef, useState } from 'react'
 
 export default function AppLayout({ routes }: { routes: typeof import("../App").routes }) {
@@ -56,7 +57,7 @@ export default function AppLayout({ routes }: { routes: typeof import("../App").
           </div>
         </nav>
         <main id="content" tabIndex={-1} className="min-w-0">
-          <Outlet />
+          <EnvironmentalProvider key={session?.email}><Outlet /></EnvironmentalProvider>
         </main>
       </div>
     </div>
