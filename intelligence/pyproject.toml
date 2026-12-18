@@ -1,0 +1,114 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "winter-heart-shield-intelligence"
+version = "1.0.0"
+description = "Explainable environmental awareness and advance advisory engine for Winter Heart Shield."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+  { name = "Winter Heart Shield Team (Member 2 — Intelligence)" }
+]
+keywords = ["environmental-monitoring", "advisory-engine", "open-meteo", "aws-lambda", "weather", "aqi"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Healthcare Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "httpx>=0.27.2,<1.0.0",
+  "pydantic>=2.9.2,<3.0.0",
+  "pydantic-settings>=2.6.0,<3.0.0",
+  "tzdata>=2024.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.2",
+  "mypy>=1.13.0",
+  "pytest>=8.3.3",
+  "pytest-cov>=6.0.0",
+  "respx>=0.21.1",
+  "ruff>=0.8.0",
+]
+
+[project.scripts]
+winter-heart-shield = "winter_heart_shield.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/winter_heart_shield"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/",
+  "tests/",
+  "examples/",
+  "docs/",
+  "README.md",
+  "pyproject.toml",
+  "requirements.txt",
+  "requirements-dev.txt",
+  ".env.example",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+  "live: opt-in smoke tests calling real Open-Meteo APIs (require internet access)",
+]
+
+[tool.coverage.run]
+source = ["src/winter_heart_shield"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "N",
+  "W",
+  "UP",
+  "B",
+  "SIM",
+  "RUF",
+]
+ignore = [
+  "B008",
+  "RUF001",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+packages = ["winter_heart_shield"]

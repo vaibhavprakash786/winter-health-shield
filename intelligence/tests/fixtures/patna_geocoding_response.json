@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "id": 1260086,
+      "name": "Patna",
+      "latitude": 25.59408,
+      "longitude": 85.13563,
+      "elevation": 53.0,
+      "feature_code": "PPLA",
+      "country_code": "IN",
+      "country_id": 1269750,
+      "country": "India",
+      "admin1": "Bihar",
+      "timezone": "Asia/Kolkata",
+      "population": 1684222
+    }
+  ],
+  "generationtime_ms": 0.45
+}
