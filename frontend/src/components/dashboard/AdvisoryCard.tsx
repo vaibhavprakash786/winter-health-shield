@@ -33,9 +33,12 @@ export default function AdvisoryCard({ advisory }: { advisory: Advisory }) {
         <p className="mt-3 font-semibold">{ist(advisory.start)} – {ist(advisory.end)}</p>
         <p className="mt-2">Your outdoor preference · {advisory.activity}</p>
       </div>
+      {advisory.personalizationNote && <p className="px-5 pt-4 sm:px-7">{advisory.personalizationNote}</p>}
+      {advisory.coverageComplete === false && <p className="px-5 pt-4 text-warning">Forecast coverage is incomplete.</p>}
       <PrecautionsList items={advisory.precautions} />
       <details className="border-t border-blue-100 px-5 text-base sm:px-7">
         <summary className="cursor-pointer py-4 font-semibold text-ocean">Advisory details</summary>
+        {advisory.ruleId && <p>Rule {advisory.ruleId} (v{advisory.ruleVersion})</p>}
         <p>{advisory.factors.join(' · ')}</p>
         <p className="pb-4">{advisory.id} · Issued {ist(advisory.issued)}</p>
       </details>

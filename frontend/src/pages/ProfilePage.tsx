@@ -1,7 +1,8 @@
+import { Navigate } from 'react-router-dom'
 import { useRef, useState, type FormEvent } from 'react'
 import { HeartPulse, ArrowRight, Check, Users } from 'lucide-react'
-import { conditions, type Condition } from '../api/demo'
-import { useDemo } from '../DemoProvider'
+import { conditions, type Condition } from '../api/profile'
+import { useAccount } from '../AccountProvider'
 import { Choice, Field, emailValid, useSubmission } from '../components/Fields'
 
 const steps = ['Basic information', 'Health information', 'Preferences and review']
@@ -14,7 +15,7 @@ function toggleCondition(selected: Condition[], value: Condition) {
 }
 
 export default function ProfilePage() {
-  const { session, profile, save } = useDemo()
+  const { session, profile, save } = useAccount()
   const [step, setStep] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   const { errors, validate, busy, submit } = useSubmission()
@@ -28,6 +29,8 @@ export default function ProfilePage() {
   const [contact, setContact] = useState(family?.enabled ? family.email ?? '' : '')
   const [consent, setConsent] = useState(!!family?.enabled)
 
+  if (!session) return <Navigate replace to="/login" />
+
   function move(to: number) {
     validate({})
     setStep(to)
@@ -38,7 +41,7 @@ export default function ProfilePage() {
     event.preventDefault()
     const next: Record<string, string> = {}
     if (step === 0) {
-      if (!/\p{L}/u.test(name)) next.name = 'Enter a fictional name.'
+      if (!/\p{L}/u.test(name)) next.name = 'Enter your name.'
       if (!/^\d+$/.test(age) || Number(age) < 1 || Number(age) > 120)
         next.age = 'Enter an age in whole years from 1 to 120.'
       if (!/\p{L}/u.test(city)) next.city = 'Enter a city name.'
@@ -62,8 +65,8 @@ export default function ProfilePage() {
       <h1 className="flex items-center gap-3 text-3xl font-bold">
         <HeartPulse className="shrink-0 text-pine" aria-hidden />Health profile
       </h1>
-      <p className="my-5 rounded-xl bg-ice p-4"><strong>Demo only.</strong> Use fictional details.
-        The local engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo. Refreshing or logging out clears this profile.</p>
+      <p className="my-5 rounded-xl bg-ice p-4"><strong>Saved locally without database encryption.</strong>
+        The local engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo.</p>
       <div aria-hidden className="mb-4 flex gap-2">
         {steps.map((title, i) => (
           <span key={title} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-pine' : 'bg-blue-100'}`} />
@@ -102,13 +105,13 @@ export default function ProfilePage() {
             </label>
             <div className="space-y-3 rounded-xl border border-blue-200 p-4">
               <h3 className="flex items-center gap-2 font-bold"><Users aria-hidden /> Family notifications</h3>
-              <p>No notifications will be sent in demo mode.</p>
+              <p>Review a draft in Family care and send it from your email app.</p>
               <Choice id="family" label="Enable family notifications" checked={enabled}
                 onChange={e => { setEnabled(e.target.checked); setConsent(false); setContact('') }} />
               {enabled && <>
                 <Field id="contact" type="email" label="Family contact email (optional)" error={errors.contact}
                   value={contact} onChange={e => { setContact(e.target.value); setConsent(false) }} />
-                <Choice id="consent" required label="I consent to using this fictional family contact for alerts."
+                <Choice id="consent" required label="I consent to using this family contact for alerts."
                   checked={consent} error={errors.consent} onChange={e => setConsent(e.target.checked)} />
               </>}
             </div>

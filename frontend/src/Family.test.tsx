@@ -2,7 +2,16 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
-import { createDemoServices } from './api/demo'
+import { analyze } from './api/engine'
+vi.mock('./api/engine', () => ({
+  analyze: vi.fn(async () => dashboardService.load('combined', 'Morning')),
+}))
+vi.mock('./api/account', () => ({
+  account: vi.fn(async (action, input) => ({
+    session: { name: input?.name ?? 'Sam Example', email: 'sam@example.com' },
+    profile: action === 'profile' ? input : null,
+  })),
+}))
 import { dashboardService } from './api/dashboard'
 
 vi.mock('./components/dashboard/TemperatureChart', () => ({ default: () => null }))
@@ -14,7 +23,7 @@ afterEach(() => {
 
 function open(path: string) {
   vi.stubGlobal('scrollTo', vi.fn())
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><App initial={{ session: path === '/profile' ? { name: 'Sam Example', email: 'sam@example.com' } : null, profile: null }} /></MemoryRouter>)
 }
 
 const click = (text: string) => fireEvent.click(screen.getByText(text))
@@ -45,7 +54,7 @@ async function add() {
   fill(address, 'family@example.com')
   fireEvent.click(authorize())
   click('Save preferences')
-  await screen.findByText('Demo preferences saved.')
+  await screen.findByText('Preferences saved.')
 }
 
 it('offers onboarding without a profile', () => {
@@ -68,12 +77,12 @@ it('validates contact and consent, requires fresh consent for edits and removes 
   click(toggle)
   fill(address, 'bad@')
   click('Save preferences')
-  expect(screen.getByText(/valid fictional email address/)).toBeTruthy()
+  expect(screen.getByText(/valid email address/)).toBeTruthy()
   expect(screen.getByText(/Give consent/)).toBeTruthy()
   fill(address, 'family@example.com')
   fireEvent.click(authorize())
   click('Save preferences')
-  await screen.findByText('Demo preferences saved.')
+  await screen.findByText('Preferences saved.')
   fill(address, 'new@example.com')
   expect(authorize().checked).toBe(false)
   expect(screen.queryByText('Preview email')).toBeNull()
@@ -133,31 +142,23 @@ it('previews only environmental details and records no delivery', async () => {
   expect(email.textContent).toContain('Cold spell ahead')
   expect(email.textContent).not.toMatch(/Diabetes|Sam Example|delivered|successfully sent/i)
   expect(screen.getByText('Email · Preview only')).toBeTruthy()
-  fill('Demo scenario', 'routine')
+  vi.mocked(analyze).mockImplementationOnce(() => dashboardService.load('routine', 'Morning'))
+  click('Refresh forecast')
   expect(screen.queryByRole('article')).toBeNull()
   fireEvent.click(await screen.findByText('Preview email'))
   expect(within(screen.getByRole('article')).getByText(/mild winter/)).toBeTruthy()
   expect(fetch).not.toHaveBeenCalled()
-  click('Log out of demo')
+  expect(screen.getByText('Open email app').getAttribute('href')).toContain('mailto:family@example.com')
+  click('Log out')
+  await screen.findByText('Indian city')
   expect(screen.queryByText(/family@example.com/)).toBeNull()
-})
-
-it('discards recipient and preview history on logout', async () => {
-  const { auth, profiles, history } = createDemoServices()
-  await profiles.save({ name: 'Example', city: 'Pune', age: 70, conditions: [], activity: 'Morning',
-    notifications: { enabled: true, consent: true, email: 'family@example.com' } })
-  const data = await dashboardService.load('cold', 'Morning')
-  history.record(data.advisory!, data.meta.clock)
-  expect(history.list()).toHaveLength(1)
-  auth.logout()
-  expect(history.list()).toHaveLength(0)
-  expect(profiles.get().profile).toBeNull()
 })
 
 it.each(['missing', 'failed', 'stale'])('withholds %s previews while keeping emergency access', async scenario => {
   await family()
   await add()
-  fill('Demo scenario', scenario)
+  vi.mocked(analyze).mockImplementationOnce(() => dashboardService.load(scenario as 'stale' | 'missing' | 'failed', 'Morning'))
+  click('Refresh forecast')
   await screen.findByRole('alert')
   expect(screen.queryByText('Preview email')).toBeNull()
   click('Emergency assistance')

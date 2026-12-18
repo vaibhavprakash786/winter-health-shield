@@ -41,7 +41,7 @@ const features = [
   { icon: AirVent, title: 'Air quality awareness', text: 'Check the reading, its scale and when it was recorded.' },
   { icon: HeartPulse, title: 'Personalized precautions', text: 'Get practical suggestions based on local conditions and your health profile.' },
   { icon: Snowflake, title: 'Advance cold-spell warnings', text: 'Find out when unusual cold is expected and how long it may last.' },
-  { icon: Users, title: 'Family check-in preview', text: 'Preview the email a family member could receive. No messages are sent.' },
+  { icon: Users, title: 'Family check-in', text: 'Review a local advisory and share it from your email app.' },
   { icon: Phone, title: 'Emergency assistance', text: 'Available now — use the emergency phone link to call 112 in India.' },
 ]
 
@@ -61,7 +61,7 @@ export function FeaturesSection() {
       <div className="wrap block-space">
         <p className="eyebrow">Features</p>
         <h2 className="heading">Support for everyday winter decisions</h2>
-        <p>Try demo registration and profile setup now. Emergency calling is available.
+        <p>Emergency calling is available without an account.
           Choose a forecast date to compare two outings.</p>
         <ul className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
@@ -75,7 +75,7 @@ const steps = [
   'Create a basic health profile with the details you choose to share.',
   'Monitor local weather and air quality in one place.',
   'See personalized precautions for the conditions ahead.',
-  'Receive advance alerts in time to adjust your plans.',
+  'Check advance alerts in time to adjust your plans.',
 ]
 
 export function HowItWorks() {

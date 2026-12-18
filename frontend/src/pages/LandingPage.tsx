@@ -2,13 +2,15 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Hero from '../components/landing/Hero'
 import { ProblemSection, FeaturesSection, HowItWorks } from '../components/landing/Overview'
-import AdvisoryPreview from '../components/landing/AdvisoryPreview'
+import { useAccount } from '../AccountProvider'
 
 function CallToAction() {
+  const { session } = useAccount()
+  if (session) return null
   return (
     <section className="block-space wrap text-center">
       <h2 className="heading">Make a winter plan of your own</h2>
-      <p>Try demo registration and create a temporary profile using fictional details.</p>
+      <p>Save a city and your preferred time outdoors for personalized forecasts.</p>
       <Link className="primary mt-7" to="/register">Get started <ArrowRight aria-hidden /></Link>
     </section>
   )
@@ -21,7 +23,7 @@ export default function LandingPage() {
       <ProblemSection />
       <FeaturesSection />
       <HowItWorks />
-      <AdvisoryPreview />
+
       <CallToAction />
     </div>
   )

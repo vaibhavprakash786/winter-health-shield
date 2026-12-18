@@ -22,13 +22,16 @@ export default function NotificationPreview({ recipient, advisory, clock, city, 
       </div>
       {open && <article className="space-y-4 p-5 wrap-anywhere sm:p-7">
         <p className="eyebrow"><HeartPulse aria-hidden />Winter Heart Shield</p>
-        <p>Simulated message · Preview only</p>
+        <p>Environmental check-in</p>
         <p>To {recipient} · Unverified</p>
         <h3 className="text-2xl font-bold">{advisory.title}</h3>
         <p>{city} · {ist(advisory.start)} – {ist(advisory.end)}</p>
         <p className="font-semibold">{advisory.factors.join(' · ')}</p>
         <p>Consider checking in with your family member about their plans. Check local updates together.</p>
-        <p>No email will be sent.</p>
+        <a className="primary" href={`mailto:${recipient}?subject=Winter%20Heart%20Shield&body=${encodeURIComponent(
+          [city, advisory.title, ist(advisory.start) + ' - ' + ist(advisory.end), advisory.factors.join(', '),
+            'Please check local updates before heading out.'].join('\n')
+        )}`}>Open email app</a>
       </article>}
     </section>
   )

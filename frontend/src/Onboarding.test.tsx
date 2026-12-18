@@ -2,7 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
-import { createDemoServices, demoAccount } from './api/demo'
+vi.mock('./api/account', () => ({
+  account: vi.fn(async (action, input) => ({
+    session: { name: input?.name ?? 'Sam Example', email: 'sam@example.com' },
+    profile: action === 'profile' ? input : null,
+  })),
+}))
 
 afterEach(() => {
   cleanup()
@@ -11,29 +16,13 @@ afterEach(() => {
 
 function start(path: string) {
   vi.stubGlobal('scrollTo', vi.fn(async () => {}))
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><App initial={{ session: path === '/profile' ? { name: 'Sam Example', email: 'sam@example.com' } : null, profile: null }} /></MemoryRouter>)
 }
 
 const input = (label: string) => screen.getByLabelText<HTMLInputElement>(label)
 const fill = (label: string, value: string) => fireEvent.change(input(label), { target: { value } })
 const click = (text: string) => fireEvent.click(screen.getByText(text))
 const demoText = 'x'.repeat(10)
-
-it('isolates demo identities and removes saved information on logout', async () => {
-  const { auth, profiles } = createDemoServices()
-  const profile = {
-    name: demoAccount.name, age: 64, city: 'Pune', conditions: [],
-    activity: 'Morning', notifications: { enabled: false as const },
-  }
-  await auth.register(demoAccount)
-  await profiles.save(profile)
-  await auth.login({ email: 'other@example.com' })
-  expect(profiles.get().profile).toBeNull()
-  await profiles.save(profile)
-  auth.logout()
-  expect(auth.getSession()).toBeNull()
-  expect(profiles.get().profile).toBeNull()
-})
 
 function basics() {
   fill('Full name', 'Sam Example')
@@ -42,13 +31,13 @@ function basics() {
   click('Continue')
 }
 
-it('discloses demo limits and identifies missing fields and privacy acknowledgement', () => {
+it('discloses local storage and identifies missing fields and privacy acknowledgement', () => {
   start('/register')
-  expect(screen.getByText(/Use fictional details and a made-up password/)).toBeTruthy()
-  click('Create demo account')
+  expect(screen.getByText(/Your account and profile are saved/)).toBeTruthy()
+  click('Create account')
   expect(document.activeElement).toBe(input('Full name'))
   expect(input('Email address').getAttribute('aria-invalid')).toBe('true')
-  expect(screen.getByText(/acknowledge the demo/)).toBeTruthy()
+  expect(screen.getByText(/acknowledge the privacy/)).toBeTruthy()
   expect(screen.getByText(/at least 8/)).toBeTruthy()
 })
 
@@ -63,33 +52,31 @@ it('checks email and matching passwords and toggles each field separately', () =
   fireEvent.click(screen.getByLabelText('Hide password'))
   fireEvent.click(screen.getByLabelText('Show confirm password'))
   expect(input('Confirm password').type).toBe('text')
-  click('Create demo account')
+  click('Create account')
   expect(screen.getByText(/matching passwords/)).toBeTruthy()
-  expect(screen.getByText(/valid demonstration email/)).toBeTruthy()
+  expect(screen.getByText(/valid email/)).toBeTruthy()
 })
 
-it('registers with no network call and prefills the temporary profile', async () => {
-  const fetch = vi.fn()
-  vi.stubGlobal('fetch', fetch)
+it('submits a password and prefills the saved account name', async () => {
+  const { account } = await import('./api/account')
   start('/register')
   fill('Full name', 'Sam Example')
   fill('Email address', 'sam@example.com')
   fill('Password', demoText)
   fill('Confirm password', demoText)
   fireEvent.click(screen.getByRole('checkbox'))
-  click('Create demo account')
-  expect(input('Password').value).toBe('')
-  expect(screen.getByText('Starting demo…')).toBeTruthy()
+  click('Create account')
+  expect(screen.getByText('Please wait…')).toBeTruthy()
   await screen.findByRole('heading', { name: 'Health profile' })
   expect(input('Full name').value).toBe('Sam Example')
-  expect(fetch).not.toHaveBeenCalled()
+  expect(account).toHaveBeenCalledWith('register', expect.objectContaining({ password: demoText }))
 })
 
-it('validates login and accepts fictional details', async () => {
+it('validates login and submits credentials', async () => {
   start('/login')
   fill('Email address', 'invalid')
   click('Sign in')
-  expect(screen.getByText(/valid demonstration email/)).toBeTruthy()
+  expect(screen.getByText(/valid email/)).toBeTruthy()
   expect(screen.getByText(/at least 8/)).toBeTruthy()
   fill('Email address', 'sam@example.com')
   fill('Password', demoText)
@@ -147,32 +134,8 @@ it('requires renewed consent after contact changes and saves preferences', async
   expect(input(email).value).toBe('family@example.com')
 })
 
-it('resumes a completed demo and forgets the session and profile on logout', async () => {
-  start('/login')
-  click('Use demo account')
-  await screen.findByLabelText('Age')
-  expect(input('Full name').value).toBe('Asha Example')
-  basics()
-  click('Continue')
-  click('Confirm and save')
-  await screen.findByRole('heading', { name: 'Dashboard' })
-  click('Switch demo account')
-  click('Log in')
-  click('Use demo account')
-  await screen.findByRole('heading', { name: 'Dashboard' })
-  fill('Demo scenario', 'cold')
-  expect(input('Demo scenario').value).toBe('cold')
-  click('Log out of demo')
-  expect(screen.queryByText('Log out of demo')).toBeNull()
-  expect(screen.queryByText(/Sam Example/)).toBeNull()
-  click('Log in')
-  click('Use demo account')
-  await screen.findByLabelText('Age')
-  expect(input('Age').value).toBe('')
-  expect(input('City').value).toBe('')
-  basics()
-  click('Continue')
-  click('Confirm and save')
-  await screen.findByRole('heading', { name: 'Dashboard' })
-  expect(input('Demo scenario').value).toBe('combined')
+it('redirects unauthenticated profile access to login', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  render(<MemoryRouter initialEntries={['/profile']}><App initial={{ session: null, profile: null }} /></MemoryRouter>)
+  expect(await screen.findByText('Sign in')).toBeTruthy()
 })

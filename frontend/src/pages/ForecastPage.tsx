@@ -1,14 +1,14 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useDemo } from '../DemoProvider'
-import { EnvironmentalPanel, ScenarioSelector } from '../context/EnvironmentalProvider'
+import { useAccount } from '../AccountProvider'
+import { EnvironmentalPanel, RefreshForecast } from '../context/EnvironmentalProvider'
 import { ist } from '../api/dashboard'
 import { PrecautionsList } from '../components/dashboard/AdvisoryCard'
 import AdvisoryTimeline from '../components/forecast/AdvisoryTimeline'
 import ForecastExplorer from '../components/forecast/ForecastExplorer'
 
 export default function ForecastPage() {
-  const { profile } = useDemo()
+  const { profile } = useAccount()
   return (
     <div className="space-y-5">
       <Link to="/dashboard" className="inline-flex min-h-12 items-center gap-2 font-semibold text-ocean hover:underline">
@@ -20,7 +20,7 @@ export default function ForecastPage() {
           <p className="mt-2">Find a warmer start with less PM2.5 and prepare a family note in Hindi or English.</p>
           {profile && <p className="font-semibold">Profile city · {profile.city}</p>}
         </div>
-        {profile && <ScenarioSelector />}
+        {profile && <RefreshForecast />}
       </div>
       {profile ? <EnvironmentalPanel activity={profile.activity}>
         {({ advisory, forecast, meta, forecastIssued, coldSpell }) => <>
@@ -41,8 +41,8 @@ export default function ForecastPage() {
           <ForecastExplorer meta={meta} days={forecast} advisory={advisory} clock={meta.clock} coldSpell={coldSpell} />
         </>}
       </EnvironmentalPanel> : <section className="panel">
-        <h2 className="text-2xl font-bold">Set up your demo profile</h2>
-        <p className="my-4">Use fictional details to explore the forecast. Refreshing clears your progress.</p>
+        <h2 className="text-2xl font-bold">Set up your profile</h2>
+        <p className="my-4">Save your city to see its forecast.</p>
         <Link className="primary" to="/profile">Create profile</Link>
       </section>}
     </div>

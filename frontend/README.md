@@ -16,20 +16,23 @@ npm.cmd run build
 python serve.py
 ```
 
-Open [the local app](http://127.0.0.1:4174). Use **Log in → Use demo account** and enter fictional details with an Indian city such as Patna. Choose **Forecast and advisories**, select a date and compare two starts for a 30-minute walk. Set the maximum delay to find the first warmer start with lower forecast PM2.5 and no additional advisory minutes. Open Family note to copy the comparison in Hindi or English. The comparison uses start-time forecasts and the union of advisory windows. It cannot establish medical safety.
+Open [the local app](http://127.0.0.1:4174). Enter an Indian city on the home page for a public outlook or register a local account. Save your city and preferences to generate personal advisories. Forecast and advisories compares two starts for a 30-minute walk. The search finds a warmer start with lower forecast PM2.5 and no additional advisory minutes. A comparison cannot establish medical safety.
 
-The default example uses simulated Patna observations processed by the Python engine. Select **Live weather and air** for an on-demand Open-Meteo lookup. The engine receives the city, age, conditions and activity preference. Only the city and location coordinates are needed for external environmental queries. Readings from Open-Meteo use [US AQI](https://www.airnow.gov/aqi/aqi-basics/). Missing, stale and failure scenarios are local fixtures.
+The loopback server uses SQLite in %LOCALAPPDATA%/WinterHeartShield on Windows. Passwords are salted and hashed with scrypt. Profile fields are stored without database encryption. Use only on a trusted computer. Sessions expire after 12 hours. Email is an account identifier and is not verified. Family sharing opens a draft in your mail client. Sending requires your action.
 
-The server wraps the existing Lambda handler on loopback for development. Rebuild after editing. Running `npm run dev` or hosting the static build alone uses isolated sample fixtures with India National AQI. Accounts, profiles and family alert history last only for the current page session. Email delivery and identity verification are simulated. No AWS resources are provisioned.
+Weather and air quality come from Open-Meteo. The app uses the US AQI scale and regional CAMS estimates. Your city and its coordinates are used for provider queries. The engine caches provider results for up to five minutes by default. Open advisory panels refresh every 15 minutes. There are no scheduled background messages. Unavailable readings never trigger a switch to sample data.
+
+Use the integrated Python server for all account and forecast features. Static hosting alone does not provide the API.
 
 ## Verify
 
-In the same environment, stop the server before running browser tests. The browser suite starts its own server and requires installed Google Chrome and internet access for Patna.
+In the same environment, the browser tests use port 4186 and an isolated database. The browser suite starts its own server and requires installed Google Chrome and internet access for Patna.
 
 ```powershell
 npm.cmd run lint
 npm.cmd test
 npm.cmd run build
+python -m pytest test_accounts.py
 npm.cmd run e2e
 Set-Location ../intelligence
 python -m pytest --cov

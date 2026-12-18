@@ -1,13 +1,13 @@
 import type { Conditions } from './conditions'
-import type { HealthProfile } from './demo'
+import type { HealthProfile } from './profile'
 import { sampleParticles, fixtures, forecastDates, observation, oldObservation, scenarioTime, tips, dailyWeather, hoursIST,
   type Scenario } from '../data/dashboardScenarios'
 
 export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'> {
-  feelsLike: number
+  feelsLike: number | null
   description: string
-  wind: number
-  humidity: number
+  wind: number | null
+  humidity: number | null
 }
 export interface AirQuality extends Pick<Conditions, 'aqi' | 'scale' | 'observedAt'> {
   pm25?: number
@@ -24,6 +24,11 @@ export interface ForecastEntry {
   air?: Pick<AirQuality, 'aqi' | 'scale' | 'pm25'>
 }
 export interface Advisory {
+  ruleId?: string
+  ruleVersion?: string
+  leadTimeMinutes?: number
+  coverageComplete?: boolean
+  personalizationNote?: string | null
   id: string
   level: string
   title: string
@@ -49,6 +54,7 @@ export interface DashboardResponse {
   forecast?: ForecastEntry[]
   forecastIssued?: string
   coldSpell?: boolean
+  warnings?: Pick<Advisory, 'id' | 'title' | 'explanation' | 'start' | 'end'>[]
   advisory?: Advisory
 }
 export interface DashboardService {

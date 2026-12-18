@@ -47,11 +47,6 @@ it('compares partial overlap, excludes past hours and swaps duplicate choices', 
 it('excludes identity and contact fields and never substitutes samples on live failure', async () => {
   const fetch = vi.fn().mockResolvedValue({ ok: false })
   vi.stubGlobal('fetch', fetch)
-  await expect(analyze('live', {
-    name: 'Example', age: 72, conditions: [], city: 'Pune', activity: 'Morning',
-    notifications: { enabled: true, consent: true, email: 'example@example.com' },
-  }, new AbortController().signal)).rejects.toThrow('Analysis failed')
-  expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({
-    city: 'Pune', mode: 'live', countryCode: 'IN', profile: { age: 72, conditions: [], activity: 'Morning' },
-  })
+  await expect(analyze(new AbortController().signal)).rejects.toThrow('Live lookup failed')
+  expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({})
 })

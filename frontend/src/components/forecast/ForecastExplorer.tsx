@@ -33,7 +33,7 @@ function AirForecast({ days }: { days: ForecastEntry[] }) {
   return (
     <section className="panel">
       <h2 className="flex items-center gap-3 text-2xl font-bold"><Wind aria-hidden /> Air quality forecast</h2>
-      <p className="my-3">{scale === 'India National AQI' ? 'Simulated India National AQI' : scale ?? 'AQI unavailable'} · Longer bars mean higher pollution on a 0–500 scale.</p>
+      <p className="my-3">{scale ?? 'AQI unavailable'} · Longer bars mean higher pollution on a 0–500 scale.</p>
       <ul className="divide-y divide-blue-100">
         {days.map(({ date, air }) => {
           const label = air && category(air.aqi, air.scale)

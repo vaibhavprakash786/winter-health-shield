@@ -1,11 +1,11 @@
 import { HeartPulse, Menu, Phone } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useDemo } from '../DemoProvider'
+import { useAccount } from '../AccountProvider'
 import { EnvironmentalProvider } from '../context/EnvironmentalProvider'
 import { useEffect, useRef, useState } from 'react'
 
 export default function AppLayout({ routes }: { routes: typeof import("../App").routes }) {
-  const { session, logout } = useDemo()
+  const { session, logout } = useAccount()
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -47,11 +47,7 @@ export default function AppLayout({ routes }: { routes: typeof import("../App").
           ))}
           <div className="mt-3 border-t border-blue-100 pt-3">
             {session ? <>
-              <button className="control text-ocean underline" onClick={logout}>Log out of demo</button>
-              <details>
-                <summary className="cursor-pointer px-4 py-3 text-base">Switch demo account</summary>
-                <NavLink className="control text-ocean" to="/login">Log in</NavLink>
-              </details>
+              <button className="control text-ocean underline" onClick={logout}>Log out</button>
             </> : routes.filter(route => route.public).map(route =>
               <NavLink key={route.path} className="control text-ocean" to={route.path}>{route.title}</NavLink>)}
           </div>

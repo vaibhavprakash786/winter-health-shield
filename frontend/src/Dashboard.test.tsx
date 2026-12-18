@@ -2,18 +2,22 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
-import { category } from './api/dashboard'
-import { useDemo } from './DemoProvider'
+import { analyze } from './api/engine'
+vi.mock('./api/engine', () => ({
+  analyze: vi.fn(async () => dashboardService.load('combined', 'Morning')),
+}))
+import { category, dashboardService } from './api/dashboard'
+import { useAccount } from './AccountProvider'
 import { createHistory } from './api/notifications'
-import type { HealthProfile } from './api/demo'
+import type { HealthProfile } from './api/profile'
 import type { Scenario } from './data/dashboardScenarios'
 
 // Chrome covers the SVG layout. jsdom checks the equivalent daily summaries.
 vi.mock('./components/dashboard/TemperatureChart', () => ({ default: () => null }))
 
-vi.mock('./DemoProvider', async importOriginal => ({
-  ...await importOriginal<typeof import('./DemoProvider')>(),
-  useDemo: vi.fn(),
+vi.mock('./AccountProvider', async importOriginal => ({
+  ...await importOriginal<typeof import('./AccountProvider')>(),
+  useAccount: vi.fn(),
 }))
 
 const profile: HealthProfile = {
@@ -23,16 +27,17 @@ const profile: HealthProfile = {
 
 function open(saved: HealthProfile | null = profile) {
   vi.stubGlobal('scrollTo', vi.fn())
-  vi.mocked(useDemo).mockReturnValue({
+  vi.mocked(useAccount).mockReturnValue({
     updateNotifications: vi.fn(),
     history: createHistory(),
-    session: null, profile: saved, logout: vi.fn(), login: vi.fn(), register: vi.fn(), save: vi.fn(),
+    session: { email: 'sam@example.com', name: 'Sam Example' }, profile: saved, logout: vi.fn(), login: vi.fn(), register: vi.fn(), save: vi.fn(),
   })
-  render(<MemoryRouter initialEntries={['/dashboard']}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/dashboard']}><App initial={{ session: null, profile: null }} /></MemoryRouter>)
 }
 
 function choose(value: Scenario) {
-  fireEvent.change(screen.getByLabelText('Demo scenario'), { target: { value } })
+  vi.mocked(analyze).mockImplementationOnce(() => dashboardService.load(value, 'Morning'))
+  fireEvent.click(screen.getByText('Refresh forecast'))
 }
 
 afterEach(() => {
@@ -71,7 +76,7 @@ it('distinguishes profile city and fixture, shows advice, observations and five-
   open()
   expect(screen.getByRole('status').textContent).toContain('Loading')
   expect(screen.getByText(/Hello, Sam Example/).textContent).toContain('Pune')
-  expect(await screen.findByText(/Simulated data · Patna only/)).toBeTruthy()
+  expect(await screen.findByText(/Live lookup · Patna/)).toBeTruthy()
   expect(screen.getByText(/Your outdoor preference/).textContent).toContain('Morning')
   expect(screen.getByText('9°C')).toBeTruthy()
   expect(screen.getByText(/Feels like 6°C/)).toBeTruthy()
@@ -88,7 +93,7 @@ it('distinguishes profile city and fixture, shows advice, observations and five-
 
 it('shows requested notifications without implying delivery', () => {
   open({ ...profile, notifications: { enabled: true, consent: true } })
-  expect(screen.getByText('Requested in demo mode')).toBeTruthy()
+  expect(screen.getByText('Family sharing enabled')).toBeTruthy()
   expect(screen.getByText(/Contact information not provided/)).toBeTruthy()
   expect(screen.getByText(/No messages are sent/)).toBeTruthy()
 })

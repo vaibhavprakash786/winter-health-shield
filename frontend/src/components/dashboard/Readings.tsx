@@ -16,10 +16,10 @@ export function WeatherCard({ weather, meta }: { weather: Weather; meta: Metadat
         <strong className="text-6xl tracking-tight">{weather.temperatureC}°C</strong>
         <Icon aria-hidden className="text-ocean" size={64} strokeWidth={1.5} />
       </div>
-      <p>{weather.description} · Feels like {weather.feelsLike}°C</p>
+      <p>{weather.description} · Feels like {weather.feelsLike == null ? 'unavailable' : weather.feelsLike + '\u00b0C'}</p>
       <div className="mt-4 flex flex-wrap gap-4 border-t border-blue-200 pt-4">
-        <span className="flex items-center gap-2"><Droplets aria-hidden />Humidity {weather.humidity}%</span>
-        <span className="flex items-center gap-2"><Wind aria-hidden />Wind {weather.wind} km/h</span>
+        <span className="flex items-center gap-2"><Droplets aria-hidden />Humidity {weather.humidity == null ? 'unavailable' : weather.humidity + '%'}</span>
+        <span className="flex items-center gap-2"><Wind aria-hidden />Wind {weather.wind == null ? 'unavailable' : weather.wind + ' km/h'}</span>
       </div>
       <Source time={weather.observedAt} meta={meta} />
     </section>

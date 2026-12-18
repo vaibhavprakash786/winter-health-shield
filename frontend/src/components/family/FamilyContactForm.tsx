@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Trash2, Users } from 'lucide-react'
 import { Choice, Field, emailValid, useSubmission } from '../Fields'
-import { useDemo } from '../../DemoProvider'
-import type { Notifications } from '../../api/demo'
+import { useAccount } from '../../AccountProvider'
+import type { Notifications } from '../../api/profile'
 
 export default function FamilyContactForm({ saved, onEdit }: { saved: Notifications; onEdit: (editing: boolean) => void }) {
-  const { updateNotifications } = useDemo()
+  const { updateNotifications } = useAccount()
   const { errors, busy, submit, validate } = useSubmission()
   const [enabled, setEnabled] = useState(saved.enabled)
   const [email, setEmail] = useState(saved.enabled ? saved.email ?? '' : '')
@@ -35,14 +35,14 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
     if (!enabled) return disable()
     const next: Record<string, string> = {}
     const address = email.trim()
-    if (address && !emailValid(address)) next.recipient = 'Enter a valid fictional email address.'
+    if (address && !emailValid(address)) next.recipient = 'Enter a valid email address.'
     if (!consent) next.authorize = 'Give consent or disable notifications before saving.'
     if (!validate(next)) return
     submit(async () => {
       await updateNotifications({ enabled: true, email: address || undefined, consent: true })
       onEdit(false)
       setEmail(address)
-      setFeedback('Demo preferences saved.')
+      setFeedback('Preferences saved.')
     })
   }
 
@@ -68,7 +68,7 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
                 setEmail(e.target.value)
                 setConsent(false)
               }} />
-            <Choice id="authorize" label="I authorize the use of this fictional contact for environmental alerts."
+            <Choice id="authorize" label="I authorize the use of this contact for environmental alerts."
               checked={consent} error={errors.authorize} onChange={e => {
                 resetFeedback()
                 setConsent(e.target.checked)

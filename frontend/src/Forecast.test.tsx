@@ -2,14 +2,18 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import { analyze } from './api/engine'
+vi.mock('./api/engine', () => ({
+  analyze: vi.fn(async () => dashboardService.load('combined', 'Morning')),
+}))
 import { dashboardService, type DashboardResponse } from './api/dashboard'
 import { timeline } from './api/timeline'
 import { scenarioTime, type Scenario } from './data/dashboardScenarios'
-import { useDemo } from './DemoProvider'
+import { useAccount } from './AccountProvider'
 import { createHistory } from './api/notifications'
 
-vi.mock('./DemoProvider', async original => ({
-  ...await original<typeof import('./DemoProvider')>(), useDemo: vi.fn(),
+vi.mock('./AccountProvider', async original => ({
+  ...await original<typeof import('./AccountProvider')>(), useAccount: vi.fn(),
 }))
 // Browser tests exercise Recharts. The daily summaries remain available without SVG.
 vi.mock('./components/forecast/DailyForecastChart', () => ({ default: () => null }))
@@ -17,7 +21,7 @@ vi.mock('./components/dashboard/TemperatureChart', () => ({ default: () => null 
 
 function open(path = '/forecast', complete = true) {
   vi.stubGlobal('scrollTo', vi.fn())
-  vi.mocked(useDemo).mockReturnValue({
+  vi.mocked(useAccount).mockReturnValue({
     updateNotifications: vi.fn(),
     history: createHistory(),
     session: null, logout: vi.fn(), save: vi.fn(), register: vi.fn(), login: vi.fn(),
@@ -26,11 +30,12 @@ function open(path = '/forecast', complete = true) {
       notifications: { enabled: false },
     } : null,
   })
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><App initial={{ session: null, profile: null }} /></MemoryRouter>)
 }
 
 function select(value: Scenario) {
-  fireEvent.change(screen.getByLabelText('Demo scenario'), { target: { value } })
+  vi.mocked(analyze).mockImplementationOnce(() => dashboardService.load(value, 'Morning'))
+  fireEvent.click(screen.getByText('Refresh forecast'))
 }
 
 afterEach(() => {
@@ -65,10 +70,10 @@ it('shows advance notice, separate fixture city, forecasts and precautions', asy
   expect(screen.getByRole('status').textContent).toContain('Loading')
   expect(await screen.findByText('11 hours')).toBeTruthy()
   expect(screen.getByText(/Profile city · Pune/)).toBeTruthy()
-  expect(screen.getByText('Simulated data · Patna only')).toBeTruthy()
+  expect(screen.getByText('Live lookup · Patna')).toBeTruthy()
   expect(screen.getByText(/Particle pollution is already high/)).toBeTruthy()
   expect(screen.getByText(/wear warm layers/)).toBeTruthy()
-  expect(screen.getByText(/Simulated India National AQI/)).toBeTruthy()
+  expect(screen.getByText(/Longer bars mean higher pollution/)).toBeTruthy()
   expect(screen.getByText('265 · Poor')).toBeTruthy()
   expect(screen.getAllByRole('button', { name: /Dec/ })).toHaveLength(7)
   expect(screen.getByText(/6:00 am/i)).toBeTruthy()
@@ -79,7 +84,7 @@ it('shows advance notice, separate fixture city, forecasts and precautions', asy
   expect(screen.getByText(/Hourly forecast unavailable/)).toBeTruthy()
 })
 
-it('keeps one scenario across routes and limits the preview to five days', async () => {
+it('refreshes forecasts across routes and limits the preview to five days', async () => {
   open('/dashboard')
   select('cold')
   const main = within(screen.getByRole('main'))
@@ -87,9 +92,9 @@ it('keeps one scenario across routes and limits the preview to five days', async
   expect(main.queryByText('24 Dec')).toBeNull()
   fireEvent.click(main.getByText('Forecast and advisories'))
   expect(await main.findByRole('button', { name: /25 Dec/ })).toBeTruthy()
-  expect(screen.getByLabelText<HTMLSelectElement>('Demo scenario').value).toBe('cold')
-  select('pollution')
+  expect(screen.getByText('Refresh forecast')).toBeTruthy()
   fireEvent.click(screen.getByText('Back to dashboard'))
+  select('pollution')
   expect(await main.findByText('Poor air quality in Patna')).toBeTruthy()
 })
 

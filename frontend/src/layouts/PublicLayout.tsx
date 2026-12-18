@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, Phone, X } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { useDemo } from '../DemoProvider'
+import { useAccount } from '../AccountProvider'
 
 function Brand() {
   return (
@@ -26,7 +26,7 @@ function SectionLinks() {
 }
 
 function Navbar() {
-  const { session, logout } = useDemo()
+  const { session, logout } = useAccount()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   return (
@@ -46,8 +46,9 @@ function Navbar() {
           className={`links w-full flex-col font-semibold lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-4 xl:gap-8 ${open ? 'flex' : 'hidden'}`}>
           <SectionLinks />
           {session ? <>
+            <Link to="/dashboard">Dashboard</Link>
             <Link to="/profile">Profile</Link>
-            <button className="control text-ocean underline" onClick={logout}>Log out of demo</button>
+            <button className="control text-ocean underline" onClick={logout}>Log out</button>
           </> : <>
             <Link className="xl:ml-5" to="/login">Log in</Link>
             <Link className="primary" to="/register">Get started <ArrowRight aria-hidden size={20}/></Link>
@@ -73,7 +74,7 @@ function Footer() {
             <Phone aria-hidden size={20}/> India emergency · 112
           </a>
         </div>
-        <p className="mt-6 border-t border-white/30 pt-6">Winter Hacks 2026 · Environmental awareness prototype</p>
+        <p className="mt-6 border-t border-white/30 pt-6">Winter Heart Shield · Environmental awareness</p>
         <p className="mt-2 text-blue-100">Medical disclaimer — This project does not diagnose medical conditions
           or replace professional care. An advisory cannot confirm medical safety. In an emergency, call immediately.
           Do not wait for an alert.</p>

@@ -11,7 +11,7 @@ afterEach(() => {
 
 function openRoute(path: string) {
   vi.stubGlobal('scrollTo', vi.fn())
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><App initial={{ session: path === '/profile' ? { name: 'Sam Example', email: 'sam@example.com' } : null, profile: null }} /></MemoryRouter>)
 }
 
 it.each(routes)('renders $path with emergency access', ({ path, title }) => {
@@ -25,15 +25,14 @@ it.each(routes)('renders $path with emergency access', ({ path, title }) => {
   }
 })
 
-it('explains the prototype and identifies both simulated previews', () => {
+it('offers a live city lookup and shows failure without a sample', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
   openRoute('/')
-  expect(screen.getByText(/Compare temperatures/)).toBeTruthy()
-  expect(screen.getByText('Simulated')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: /10 am/ }))
-  expect(screen.getByText(/warmer than 6 am/)).toBeTruthy()
-  expect(screen.getByText(/Simulated example · Fictional profile/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Indian city'), { target: { value: 'Pune' } })
+  fireEvent.click(screen.getByText('Get live outlook'))
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(screen.queryByText(/Simulated/)).toBeNull()
   expect(screen.getByText(/does not diagnose medical conditions/)).toBeTruthy()
-  expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull()
 })
 
 it.each([['Get started', 'Register'], ['Log in', 'Log in']])('opens %s', async (label, heading) => {

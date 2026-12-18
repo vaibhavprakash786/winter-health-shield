@@ -12,7 +12,7 @@ afterEach(() => {
 
 function open() {
   vi.stubGlobal('scrollTo', vi.fn())
-  render(<MemoryRouter initialEntries={['/emergency']}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/emergency']}><App initial={{ session: null, profile: null }} /></MemoryRouter>)
 }
 
 it('shows immediate public assistance without profile or environmental requests', () => {

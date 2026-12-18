@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
 type Props = ComponentProps<'input'> & { id: string; label: string; error?: string }
@@ -42,8 +42,6 @@ export function emailValid(value: string) {
 export function useSubmission() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
   useEffect(() => {
     const first = Object.keys(errors)[0]
     if (first) document.getElementById(first)?.focus()
@@ -57,16 +55,9 @@ export function useSubmission() {
   function submit(action: () => Promise<void>) {
     if (busy) return
     setBusy(true)
-    // Simulate latency without letting a pending submission survive navigation.
-    timer.current = window.setTimeout(async () => {
-      try {
-        await action()
-        setBusy(false)
-      } catch {
-        setErrors({ form: 'Could not complete this demo step. Please try again.' })
-        setBusy(false)
-      }
-    }, 300)
+    action().catch(error => {
+      setErrors({ form: error instanceof Error ? error.message : 'Request failed. Please try again.' })
+    }).finally(() => setBusy(false))
   }
   return { errors, busy, validate, submit }
 }

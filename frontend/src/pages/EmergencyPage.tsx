@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ExternalLink, Hospital, Phone, TriangleAlert } from 'lucide-react'
-import { useDemo } from '../DemoProvider'
+import { useAccount } from '../AccountProvider'
 import { Field } from '../components/Fields'
 
 const signs = [
@@ -62,7 +62,7 @@ function HospitalSearch({ city }: { city: string }) {
 }
 
 export default function EmergencyPage() {
-  const { profile } = useDemo()
+  const { profile } = useAccount()
   return (
     <div className="space-y-5">
       <EmergencyCallCard />

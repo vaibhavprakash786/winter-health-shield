@@ -1,6 +1,6 @@
 import { Phone, Users, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { HealthProfile } from '../../api/demo'
+import type { HealthProfile } from '../../api/profile'
 
 export function ProfileSummary({ profile }: { profile: HealthProfile }) {
   const { notifications } = profile
@@ -18,10 +18,10 @@ export function ProfileSummary({ profile }: { profile: HealthProfile }) {
       </section>
       <section className="panel">
         <h2 className="mb-3 flex items-center gap-2 text-xl font-bold"><Users aria-hidden />Family notifications</h2>
-        <p className="font-semibold text-pine">{notifications.enabled ? 'Requested in demo mode' : 'Notifications disabled'}</p>
+        <p className="font-semibold text-pine">{notifications.enabled ? 'Family sharing enabled' : 'Notifications disabled'}</p>
         {notifications.enabled && !notifications.email && <p>Contact information not provided.</p>}
         {notifications.enabled && notifications.email && <p>Contact configured · Unverified</p>}
-        <p>No messages are sent in this demo.</p>
+        <p>No messages are sent automatically.</p>
         <Link className="control text-ocean underline" to="/family">View family care</Link>
       </section>
     </div>

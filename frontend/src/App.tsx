@@ -1,3 +1,4 @@
+import type { Account } from './api/account'
 import { House, LogIn, UserPlus, ClipboardList, LayoutDashboard,
   CloudSun, Users, Phone, type LucideIcon } from 'lucide-react'
 import { Link, Route, Routes } from 'react-router-dom'
@@ -11,7 +12,7 @@ import DashboardPage from './pages/DashboardPage'
 import ForecastPage from './pages/ForecastPage'
 import FamilyPage from './pages/FamilyPage'
 import EmergencyPage from './pages/EmergencyPage'
-import { DemoProvider } from './DemoProvider'
+import { AccountProvider } from './AccountProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
   { path: '/', title: 'Home', icon: House },
@@ -27,16 +28,16 @@ export const routes: { path: string; title: string; icon: LucideIcon; public?: b
 function NotFound() {
   return (
     <section className="panel">
-      <p className="font-semibold text-pine">Development preview</p>
+      <p className="font-semibold text-pine">Winter Heart Shield</p>
       <h1 className="my-3 text-3xl font-bold">Page not found</h1>
       <Link className="control bg-ocean text-white" to="/">Return home</Link>
     </section>
   )
 }
 
-export default function App() {
+export default function App({ initial }: { initial?: Account }) {
   return (
-    <DemoProvider>
+    <AccountProvider initial={initial}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<LandingPage />} />
@@ -53,6 +54,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </DemoProvider>
+    </AccountProvider>
   )
 }
