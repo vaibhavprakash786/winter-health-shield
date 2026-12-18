@@ -2,7 +2,7 @@ export interface Conditions {
   observedAt: string
   temperatureC: number
   aqi: number
-  scale: 'India National AQI'
+  scale: 'India National AQI' | 'US AQI'
 }
 
 export type ConditionsState =

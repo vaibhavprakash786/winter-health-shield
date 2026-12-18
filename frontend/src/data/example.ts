@@ -1,3 +1,9 @@
+export const walkPreview = [
+  { time: '6 am', degrees: 4, x: 38, y: 76 },
+  { time: '10 am', degrees: 8, x: 160, y: 38 },
+  { time: '2 pm', degrees: 14, x: 282, y: 20 },
+]
+
 export const example = {
   temperature: '4°C',
   period: '19 Dec 2026 · 6–9 am IST',

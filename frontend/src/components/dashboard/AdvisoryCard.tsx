@@ -10,7 +10,7 @@ export function PrecautionsList({ items }: { items: Advisory['precautions'] }) {
       <ul className="grid gap-4 xl:grid-cols-2">
         {items.map(({ icon, text }) => {
           const Icon = icons[icon]
-          return <li key={icon} className="flex items-start gap-3">
+          return <li key={icon + text} className="flex items-start gap-3">
             <Icon aria-hidden className="size-10 shrink-0 rounded-xl bg-teal-50 p-2 text-pine" />
             {text}
           </li>
@@ -35,7 +35,7 @@ export default function AdvisoryCard({ advisory }: { advisory: Advisory }) {
       </div>
       <PrecautionsList items={advisory.precautions} />
       <details className="border-t border-blue-100 px-5 text-base sm:px-7">
-        <summary className="cursor-pointer py-4 font-semibold text-ocean">Simulated advisory details</summary>
+        <summary className="cursor-pointer py-4 font-semibold text-ocean">Advisory details</summary>
         <p>{advisory.factors.join(' · ')}</p>
         <p className="pb-4">{advisory.id} · Issued {ist(advisory.issued)}</p>
       </details>

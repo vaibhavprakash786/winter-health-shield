@@ -12,8 +12,8 @@ export default function ForecastPreview({ days, coldSpell, city, advisory }: {
   const affected = coldSpell ? days.filter(day => overlaps(day, advisory)) : []
   return (
     <section className="panel min-w-0">
-      <h2 className="text-xl font-bold">Five-day lows · {city}</h2>
-      <p>Simulated forecast in °C</p>
+      <h2 className="text-xl font-bold">{days.length === 5 ? 'Five-day lows' : 'Daily lows'} · {city}</h2>
+      <p>Forecast in °C</p>
       {!!affected.length && <p className="font-semibold text-warning">Cold spell · {affected.map(day => day.date).join(', ')}</p>}
       <div aria-hidden className="mx-[10%] mt-5 h-32">
         <Suspense fallback={null}><TemperatureChart days={days} /></Suspense>

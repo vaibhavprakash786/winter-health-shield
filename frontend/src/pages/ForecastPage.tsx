@@ -17,7 +17,7 @@ export default function ForecastPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 wrap-anywhere">
           <h1 className="text-3xl font-bold">Forecast and advisories</h1>
-          <p className="mt-2">Explore a simulated week and plan for changes ahead.</p>
+          <p className="mt-2">Compare outing times and see when the advisory applies.</p>
           {profile && <p className="font-semibold">Profile city · {profile.city}</p>}
         </div>
         {profile && <ScenarioSelector />}
@@ -38,7 +38,7 @@ export default function ForecastPage() {
               <p>Forecasts can change. Check local updates before making plans.</p>
             </div>
           </section>
-          <ForecastExplorer days={forecast} advisory={advisory} coldSpell={coldSpell} />
+          <ForecastExplorer days={forecast} advisory={advisory} clock={meta.clock} coldSpell={coldSpell} />
         </>}
       </EnvironmentalPanel> : <section className="panel">
         <h2 className="text-2xl font-bold">Set up your demo profile</h2>

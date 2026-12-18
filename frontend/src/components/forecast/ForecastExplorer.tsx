@@ -1,3 +1,4 @@
+import Outing from './Outing'
 import { lazy, Suspense, useState } from 'react'
 import { Clock, Wind } from 'lucide-react'
 import { category, type Advisory, type ForecastEntry } from '../../api/dashboard'
@@ -28,10 +29,11 @@ function HourlyForecast({ day }: { day: ForecastEntry }) {
 }
 
 function AirForecast({ days }: { days: ForecastEntry[] }) {
+  const scale = days.find(day => day.air)?.air?.scale
   return (
     <section className="panel">
       <h2 className="flex items-center gap-3 text-2xl font-bold"><Wind aria-hidden /> Air quality forecast</h2>
-      <p className="my-3">Simulated India National AQI · Longer bars mean higher pollution on a 0–500 scale.</p>
+      <p className="my-3">{scale === 'India National AQI' ? 'Simulated India National AQI' : scale ?? 'AQI unavailable'} · Longer bars mean higher pollution on a 0–500 scale.</p>
       <ul className="divide-y divide-blue-100">
         {days.map(({ date, air }) => {
           const label = air && category(air.aqi, air.scale)
@@ -54,16 +56,16 @@ function AirForecast({ days }: { days: ForecastEntry[] }) {
   )
 }
 
-export default function ForecastExplorer({ days, advisory, coldSpell }: {
-  days: ForecastEntry[]; advisory: Advisory; coldSpell?: boolean
+export default function ForecastExplorer({ days, advisory, clock, coldSpell }: {
+  days: ForecastEntry[]; advisory: Advisory; clock: string; coldSpell?: boolean
 }) {
-  const [selected, choose] = useState(days[0]!)
+  const [selected, choose] = useState(days.find(day => day.hourly?.some(h => Date.parse(h.at) > Date.parse(clock)) && Date.parse(day.at) > Date.parse(clock)) ?? days[0]!)
   const air = selected.air
   const band = air && category(air.aqi, air.scale)
   const coldDays = coldSpell ? days.filter(day => overlaps(day, advisory)) : []
   return <>
     <section className="panel">
-      <h2 className="text-2xl font-bold">Seven-day temperature forecast</h2>
+      <h2 className="text-2xl font-bold">{days.length === 7 ? 'Seven-day temperature forecast' : 'Temperature forecast'}</h2>
       <div className="my-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
         <span className="text-ocean">━ Minimum °C</span>
         <span className="text-pine">┅ Maximum °C</span>
@@ -89,6 +91,7 @@ export default function ForecastExplorer({ days, advisory, coldSpell }: {
         <p>Low {degrees(selected.lowC)} · High {degrees(selected.highC)}</p>
         <p>{air && band ? `${air.scale} forecast · ${air.aqi} (${band})` : 'AQI forecast unavailable'}</p>
         {overlaps(selected, advisory) && <p className="font-semibold text-warning">{advisory.title}</p>}
+        <Outing key={selected.at} day={selected} advisory={advisory} clock={clock} />
         <HourlyForecast day={selected} />
       </div>
     </section>

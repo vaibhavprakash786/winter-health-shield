@@ -1,5 +1,5 @@
 import { CloudSun, Droplets, Wind, CloudFog } from 'lucide-react'
-import { bands, category, ist, type AirQuality, type Metadata, type Weather } from '../../api/dashboard'
+import { bands, usBands, category, ist, type AirQuality, type Metadata, type Weather } from '../../api/dashboard'
 
 function Source({ meta, time }: { meta: Metadata; time: string }) {
   return <p className="mt-auto pt-5 text-base text-slate-700">
@@ -28,7 +28,7 @@ export function WeatherCard({ weather, meta }: { weather: Weather; meta: Metadat
 
 export function AirQualityCard({ air, meta }: { air: AirQuality; meta: Metadata }) {
   const label = category(air.aqi, air.scale)
-  const colors = ['bg-pine', 'bg-lime-600', 'bg-yellow-500', 'bg-orange-600', 'bg-red-700', 'bg-purple-900']
+  const colors = air.scale === 'US AQI' ? ['bg-pine', 'bg-yellow-400', 'bg-orange-500', 'bg-red-600', 'bg-purple-800', 'bg-rose-950'] : ['bg-pine', 'bg-lime-600', 'bg-yellow-500', 'bg-orange-600', 'bg-red-700', 'bg-purple-900']
   return (
     <section className="panel flex flex-col">
       <h2 className="text-xl font-bold">{air.scale} · {meta.city}</h2>
@@ -39,7 +39,7 @@ export function AirQualityCard({ air, meta }: { air: AirQuality; meta: Metadata 
         </div>
         <div role="meter" aria-label={air.scale} aria-valuemin={0} aria-valuemax={500}
           aria-valuenow={air.aqi} aria-valuetext={air.aqi + ' · ' + label} className="mb-5 flex gap-2">
-          {bands.map((band, i) => <span key={band} className={`h-3 flex-1 rounded-full ${colors[i]}
+          {(air.scale === 'US AQI' ? usBands : bands).map((band, i) => <span key={band} className={`h-3 flex-1 rounded-full ${colors[i]}
             ${label === band ? 'outline-2 outline-offset-2 outline-navy' : ''}`} />)}
         </div>
         {air.pm25 != null && <p className="font-semibold">PM2.5 · {air.pm25} µg/m³</p>}

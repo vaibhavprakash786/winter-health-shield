@@ -17,7 +17,7 @@ function openRoute(path: string) {
 it.each(routes)('renders $path with emergency access', ({ path, title }) => {
   openRoute(path)
   expect(screen.getByRole('heading', { level: 1 }).textContent)
-    .toBe(path === '/' ? 'A colder tomorrow. A more prepared you.' : title)
+    .toBe(path === '/' ? 'Your morning walk, an hour or two later?' : title)
   const header = within(screen.getByRole('banner'))
   expect(header.getByRole('link', { name: /112/ }).getAttribute('href')).toBe('tel:112')
   if (['/profile', '/dashboard', '/forecast', '/family', '/emergency'].includes(path)) {
@@ -27,8 +27,10 @@ it.each(routes)('renders $path with emergency access', ({ path, title }) => {
 
 it('explains the prototype and identifies both simulated previews', () => {
   openRoute('/')
-  expect(screen.getByText(/Personalized winter precautions/)).toBeTruthy()
+  expect(screen.getByText(/Compare temperatures/)).toBeTruthy()
   expect(screen.getByText('Simulated')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /10 am/ }))
+  expect(screen.getByText(/warmer than 6 am/)).toBeTruthy()
   expect(screen.getByText(/Simulated example · Fictional profile/)).toBeTruthy()
   expect(screen.getByText(/does not diagnose medical conditions/)).toBeTruthy()
   expect(screen.queryByRole('link', { name: 'Dashboard' })).toBeNull()

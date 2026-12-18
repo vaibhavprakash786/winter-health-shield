@@ -37,11 +37,11 @@ export function ProblemSection() {
 }
 
 const features = [
-  { icon: CloudSun, title: 'Real-time weather monitoring', text: 'Check local temperatures and wind before you go out.' },
-  { icon: AirVent, title: 'Air quality awareness', text: 'See India’s National Air Quality Index and what it means for outdoor plans.' },
+  { icon: CloudSun, title: 'Walk comparison', text: 'Compare two start times for the same half-hour walk.' },
+  { icon: AirVent, title: 'Air quality awareness', text: 'Check the reading, its scale and when it was recorded.' },
   { icon: HeartPulse, title: 'Personalized precautions', text: 'Get practical suggestions based on local conditions and your health profile.' },
   { icon: Snowflake, title: 'Advance cold-spell warnings', text: 'Find out when unusual cold is expected and how long it may last.' },
-  { icon: Users, title: 'Optional family notifications', text: 'Choose whether to share alerts. Family members would only be notified with your consent.' },
+  { icon: Users, title: 'Family check-in preview', text: 'Preview the email a family member could receive. No messages are sent.' },
   { icon: Phone, title: 'Emergency assistance', text: 'Available now — use the emergency phone link to call 112 in India.' },
 ]
 
@@ -62,7 +62,7 @@ export function FeaturesSection() {
         <p className="eyebrow">Features</p>
         <h2 className="heading">Support for everyday winter decisions</h2>
         <p>Try demo registration and profile setup now. Emergency calling is available.
-          Live monitoring, personalized advice and alerts are planned.</p>
+          Choose a forecast date to compare two outings.</p>
         <ul className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {features.map(feature => <FeatureCard key={feature.title} {...feature} />)}
         </ul>

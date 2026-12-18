@@ -54,8 +54,11 @@ export interface DashboardService {
 }
 
 export const bands = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very Poor', 'Severe'] as const
+export const usBands = ['Good', 'Moderate', 'Unhealthy for Sensitive Groups', 'Unhealthy', 'Very Unhealthy', 'Hazardous']
 export function category(value: number, scale: string) {
-  if (scale !== 'India National AQI' || !Number.isInteger(value) || value < 0) return undefined
+  if (!Number.isInteger(value) || value < 0) return undefined
+  if (scale === 'US AQI') return usBands[[50, 100, 150, 200, 300, 500].findIndex(limit => value <= limit)]
+  if (scale !== 'India National AQI') return undefined
   return bands[[50, 100, 200, 300, 400, 500].findIndex(limit => value <= limit)]
 }
 

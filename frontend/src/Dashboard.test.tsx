@@ -64,7 +64,7 @@ it.each([
   [-1, undefined], [501, undefined], [10.5, undefined],
 ] as const)('classifies India National AQI %s', (value, expected) => {
   expect(category(value, 'India National AQI')).toBe(expected)
-  expect(category(value, 'US AQI')).toBeUndefined()
+  expect(category(value, 'unknown')).toBeUndefined()
 })
 
 it('distinguishes profile city and fixture, shows advice, observations and five-day lows', async () => {

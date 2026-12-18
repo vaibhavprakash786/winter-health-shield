@@ -63,7 +63,7 @@ export default function ProfilePage() {
         <HeartPulse className="shrink-0 text-pine" aria-hidden />Health profile
       </h1>
       <p className="my-5 rounded-xl bg-ice p-4"><strong>Demo only.</strong> Use fictional details.
-        Refreshing or logging out clears this profile.</p>
+        The local engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo. Refreshing or logging out clears this profile.</p>
       <div aria-hidden className="mb-4 flex gap-2">
         {steps.map((title, i) => (
           <span key={title} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-pine' : 'bg-blue-100'}`} />
