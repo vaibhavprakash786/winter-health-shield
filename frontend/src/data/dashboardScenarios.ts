@@ -40,6 +40,13 @@ export const dailyWeather = {
     hours: [[12, 17, 23, 18], [13, 18, 24, 19]],
   },
 }
+// Fictional start-time concentrations in micrograms per cubic metre.
+export const sampleParticles: Record<string, number[][]> = {
+  combined: [[107, 118, 82, 102], [99, 101, 78, 92]],
+  cold: [[28, 26, 24, 29], [23, 26, 24, 27]],
+  pollution: [[110, 121, 125, 127], [100, 105, 112, 119]],
+  routine: [[22, 24, 19, 23], [21, 17, 22, 24]],
+}
 export const hoursIST = ['06', '10', '14', '18']
 
 const mild = {

@@ -1,6 +1,6 @@
 import type { Conditions } from './conditions'
 import type { HealthProfile } from './demo'
-import { fixtures, forecastDates, observation, oldObservation, scenarioTime, tips, dailyWeather, hoursIST,
+import { sampleParticles, fixtures, forecastDates, observation, oldObservation, scenarioTime, tips, dailyWeather, hoursIST,
   type Scenario } from '../data/dashboardScenarios'
 
 export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'> {
@@ -12,13 +12,14 @@ export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'>
 export interface AirQuality extends Pick<Conditions, 'aqi' | 'scale' | 'observedAt'> {
   pm25?: number
 }
-export interface HourlyForecastEntry { at: string; temperatureC: number; feelsLike?: number }
+export interface HourlyForecastEntry { at: string; temperatureC: number; feelsLike?: number; pm25?: number }
 export interface ForecastEntry {
   at: string
   date: string
   lowC: number
   highC?: number
   description?: string
+  windows?: Pick<Advisory, 'start' | 'end'>[]
   hourly?: HourlyForecastEntry[]
   air?: Pick<AirQuality, 'aqi' | 'scale' | 'pm25'>
 }
@@ -35,6 +36,7 @@ export interface Advisory {
   precautions: { icon: keyof typeof tips; text: string }[]
 }
 export interface Metadata {
+  simulated?: boolean
   source: string
   city: string
   clock: string
@@ -102,6 +104,7 @@ export const dashboardService: DashboardService = {
           }),
           air: aqi == null ? undefined : { aqi, scale: air.scale },
           hourly: daily.hours[index]?.map((temperatureC, i) => ({
+            pm25: sampleParticles[scenario]?.[index]?.[i],
             at: at.replace('T00', 'T' + hoursIST[i]), temperatureC,
           })),
         }

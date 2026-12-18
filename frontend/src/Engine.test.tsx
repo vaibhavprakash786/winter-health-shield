@@ -3,10 +3,26 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { category, dashboardService } from './api/dashboard'
 import { analyze } from './api/engine'
 import Outing from './components/forecast/Outing'
+import FamilyNote from './components/forecast/FamilyNote'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+})
+
+it('copies only on request and preserves the simulation label in Hindi', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  render(<FamilyNote date="2026-12-19T00:00:00+05:30" usual="06:00" alternative="12:00" />)
+  fireEvent.click(screen.getByText(/Family note/))
+  fireEvent.change(screen.getByLabelText('Note language'), { target: { value: 'hi' } })
+  expect(writeText).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByText('Copy note'))
+  await screen.findByText('Copied. Nothing was sent.')
+  expect(writeText).toHaveBeenCalledWith(expect.stringContaining('सिर्फ़ उदाहरण'))
+  writeText.mockRejectedValueOnce(new Error('Denied'))
+  fireEvent.click(screen.getByText('Copy note'))
+  await screen.findByText(/copy it manually/)
 })
 
 it('classifies the US scale independently', () => {

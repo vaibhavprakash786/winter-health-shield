@@ -23,6 +23,7 @@ export default function ForecastPreview({ days, coldSpell, city, advisory }: {
           {day.date}<strong className="block text-lg">{day.lowC}°C</strong>
         </li>)}
       </ol>
+      <p className="mt-4">Compare walk times, check PM2.5 and copy a family note in Hindi or English.</p>
       <Link className="mt-4 inline-flex min-h-12 items-center gap-2 font-bold text-ocean hover:underline" to="/forecast">
         Forecast and advisories <ArrowRight aria-hidden size={20} />
       </Link>

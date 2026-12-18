@@ -1,7 +1,7 @@
 import Outing from './Outing'
 import { lazy, Suspense, useState } from 'react'
 import { Clock, Wind } from 'lucide-react'
-import { category, type Advisory, type ForecastEntry } from '../../api/dashboard'
+import { category, type Metadata, type Advisory, type ForecastEntry } from '../../api/dashboard'
 import { overlaps } from '../../api/timeline'
 
 const DailyForecastChart = lazy(() => import('./DailyForecastChart'))
@@ -56,8 +56,8 @@ function AirForecast({ days }: { days: ForecastEntry[] }) {
   )
 }
 
-export default function ForecastExplorer({ days, advisory, clock, coldSpell }: {
-  days: ForecastEntry[]; advisory: Advisory; clock: string; coldSpell?: boolean
+export default function ForecastExplorer({ meta, days, advisory, clock, coldSpell }: {
+  meta: Metadata; days: ForecastEntry[]; advisory: Advisory; clock: string; coldSpell?: boolean
 }) {
   const [selected, choose] = useState(days.find(day => day.hourly?.some(h => Date.parse(h.at) > Date.parse(clock)) && Date.parse(day.at) > Date.parse(clock)) ?? days[0]!)
   const air = selected.air
@@ -91,7 +91,7 @@ export default function ForecastExplorer({ days, advisory, clock, coldSpell }: {
         <p>Low {degrees(selected.lowC)} · High {degrees(selected.highC)}</p>
         <p>{air && band ? `${air.scale} forecast · ${air.aqi} (${band})` : 'AQI forecast unavailable'}</p>
         {overlaps(selected, advisory) && <p className="font-semibold text-warning">{advisory.title}</p>}
-        <Outing key={selected.at} day={selected} advisory={advisory} clock={clock} />
+        <Outing meta={meta} key={selected.at} day={selected} advisory={advisory} clock={clock} />
         <HourlyForecast day={selected} />
       </div>
     </section>

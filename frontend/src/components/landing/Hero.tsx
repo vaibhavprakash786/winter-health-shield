@@ -14,7 +14,7 @@ export default function Hero() {
             Your morning walk, <span className="block text-ocean">an hour or two later?</span>
           </h1>
           <p className="max-w-xl text-xl text-slate-700 sm:text-2xl sm:leading-relaxed">
-            Compare temperatures before you step out. See when a cold spell overlaps your plans and preview a note for family.
+            Compare temperatures and PM2.5 within the time you have. Copy a walk plan for family in Hindi or English.
           </p>
           <div className="mt-7 flex flex-wrap gap-2 sm:gap-4">
             <Link className="primary max-sm:gap-1 max-sm:px-3" to="/register">Get started <ArrowRight aria-hidden /></Link>

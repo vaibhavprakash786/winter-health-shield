@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Footprints, Sunrise, Sun } from 'lucide-react'
-import type { Advisory, ForecastEntry } from '../../api/dashboard'
+import FamilyNote from './FamilyNote'
+import { findStart, hasParticles, overlapMinutes } from '../../api/walk'
+import type { Metadata, Advisory, ForecastEntry } from '../../api/dashboard'
 
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })
 
-export default function Outing({ day, advisory, clock }: {
-  day: ForecastEntry; advisory: Advisory; clock: string
+export default function Outing({ meta, day, advisory, clock }: {
+  meta?: Metadata; day: ForecastEntry; advisory: Advisory; clock: string
 }) {
   const slots = (day.hourly ?? []).filter(h =>
     Date.parse(h.at) > Date.parse(clock) && Number.isFinite(h.temperatureC))
@@ -16,15 +18,17 @@ export default function Outing({ day, advisory, clock }: {
     const later = slots.findIndex(h => Number(time.format(new Date(h.at)).slice(0, 2)) >= 14)
     return later > first ? later : first > 0 ? first - 1 : 1
   })
+  const [delay, setDelay] = useState(8)
   const a = slots[first], b = slots[second]
   if (!a || !b) return <p className="mt-3">Choose a date with two upcoming readings to compare outings.</p>
   const delta = Math.round((b.temperatureC - a.temperatureC) * 10) / 10
-  const minutes = (at: string) => {
-    const start = Date.parse(at)
-    return Math.max(0, Math.round((Math.min(start + 1800000, Date.parse(advisory.end)) -
-      Math.max(start, Date.parse(advisory.start))) / 60000))
-  }
-  const routine = advisory.level === 'Routine awareness'
+  const windows = day.windows ?? (advisory.level === 'Routine awareness' ? [] : [advisory])
+  const minutes = (at: string) => overlapMinutes(at, windows)
+  const { match, reason } = findStart(slots, a, delay, windows)
+  const row = (slot: typeof a) => [
+    time.format(new Date(slot.at)), slot.temperatureC + '\u00b0C',
+    'PM2.5 ' + slot.pm25 + ' \u00b5g/m\u00b3', minutes(slot.at) + ' / 30 min',
+  ].join('  |  ')
   return <section className="mt-5 rounded-2xl bg-white p-4 sm:p-6" aria-label="Outing comparison">
     <h4 className="flex items-center gap-3 text-xl font-bold"><Footprints aria-hidden className="text-pine" /> Compare a 30-minute walk</h4>
     <p className="mt-1 text-base">Start temperatures and time inside the advisory period · IST</p>
@@ -48,12 +52,31 @@ export default function Outing({ day, advisory, clock }: {
             {slots.map((h, index) => <option key={h.at} value={index}>{time.format(new Date(h.at))}</option>)}
           </select>
           <strong className="block text-3xl">{slot.temperatureC}°C</strong>
-          {routine ? 'Routine outlook' : minutes(slot.at) + ' of 30 min in advisory'}
+          <p className="font-semibold">PM2.5 {hasParticles(slot) ? slot.pm25 + ' \u00b5g/m\u00b3' : 'unavailable'}</p>
+          {minutes(slot.at) == null ? 'Timing unavailable' : minutes(slot.at) + ' of 30 min in advisory'}
         </div>
       })}
     </div>
     <p className="font-bold text-pine">{delta === 0 ? 'Same starting temperature' :
       'Alternative starts ' + Math.abs(delta) + '°C ' + (delta > 0 ? 'warmer' : 'cooler')}</p>
-    <p className="text-base">Daily AQI cannot tell which hour has cleaner air. Check current conditions before leaving.</p>
+    {hasParticles(a) && hasParticles(b) && <p>{b.pm25 === a.pm25 ? 'Same forecast PM2.5' :
+      'PM2.5 is ' + Number(Math.abs(b.pm25 - a.pm25).toFixed(1)) + ' \u00b5g/m\u00b3 ' + (b.pm25 > a.pm25 ? 'higher' : 'lower')}</p>}
+    <div className="my-4 rounded-xl bg-teal-50 p-4">
+      <label className="flex flex-wrap items-center gap-3 font-semibold">I can delay my walk by up to
+        <select className="entry w-auto" value={delay} onChange={e => setDelay(Number(e.target.value))}>
+          {[1, 2, 4, 6, 8].map(n => <option key={n} value={n}>{n} {n === 1 ? 'hour' : 'hours'}</option>)}
+        </select>
+      </label>
+      <p className="mt-3">{match ? 'First forecast start with warmer air, lower PM2.5 and no extra advisory minutes' : reason}</p>
+      {match && <button className="primary mt-2" onClick={() => setSecond(slots.indexOf(match))}>
+        Compare {time.format(new Date(match.at))} with my usual start
+      </button>}
+    </div>
+    <p className="text-base">Start-time estimates only. Lower pollution can still be harmful. Check local conditions before leaving.</p>
+    {meta?.simulated === false && <p className="text-base">Regional model, not a street reading.
+      {' '}<a className="underline" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>
+    </p>}
+    {hasParticles(a) && hasParticles(b) && minutes(a.at) != null && minutes(b.at) != null &&
+      <FamilyNote key={a.at + b.at} meta={meta} date={day.at} usual={row(a)} alternative={row(b)} />}
   </section>
 }
