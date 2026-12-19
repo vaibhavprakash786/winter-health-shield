@@ -1,6 +1,7 @@
 """Loopback-only account and forecast server for the built React app and intelligence Lambda."""
 
 import json
+import sqlite3
 import os
 import sys
 import tempfile
@@ -11,6 +12,9 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "intelligence"))
+sys.path.insert(0, str(ROOT.parent))
+from backend.api import dispatch_outlook, dispatch_advisories
+from backend.history import save_advisory, get_history
 import accounts  # noqa: E402
 from examples.lambda_integration import lambda_handler  # noqa: E402
 from winter_heart_shield import to_frontend_dashboard  # noqa: E402
@@ -120,6 +124,7 @@ class App(SimpleHTTPRequestHandler):
                 "/api/logout",
                 "/api/advisories",
                 "/api/outlook",
+                "/api/history",
             }
             or self.headers.get("Host") != HOST
             or self.headers.get("Origin") != "http://" + HOST
@@ -136,8 +141,22 @@ class App(SimpleHTTPRequestHandler):
             profile = None
             if self.path == "/api/outlook":
                 city = accounts.label(data.get("city"))
+                response = dispatch_outlook(city, dashboard)
+                return self.reply(
+                    response["statusCode"],
+                    response["body"].encode()
+                )
             else:
                 state, cookie = accounts.request(self.path, data, self.headers.get("Cookie", ""))
+                if self.path == "/api/history":
+                    records = get_history(
+                        accounts.DB,
+                        state["session"]["email"]
+                    )
+                    return self.reply(
+                        200,
+                        json.dumps({"history": records}).encode()
+                    )
                 if self.path != "/api/advisories":
                     return self.reply(200, json.dumps(state).encode(), cookie=cookie)
                 saved = state["profile"]
@@ -145,9 +164,23 @@ class App(SimpleHTTPRequestHandler):
                     raise accounts.AccountError(400, "Complete your profile first.")
                 city = saved["city"]
                 profile = {k: saved[k] for k in ("age", "conditions", "activity")}
-            response = dashboard(
-                {"mode": "live", "countryCode": "IN", "city": city, "profile": profile}
+            response = dispatch_advisories(
+                city, profile, dashboard
             )
+
+            if response["statusCode"] == 200:
+                try:
+                    save_advisory(
+                        accounts.DB,
+                        state["session"]["email"],
+                        json.loads(response["body"])
+                    )
+                except sqlite3.Error:
+                    print(
+                        "Advisory history storage unavailable",
+                        file=sys.stderr
+                    )
+
             self.reply(response["statusCode"], response["body"].encode())
         except accounts.AccountError as exc:
             self.reply(exc.code, json.dumps({"error": str(exc)}).encode())

@@ -10,6 +10,7 @@ Use Node 24, npm and Python 3.12 or 3.13. From the repository root in PowerShell
 python -m venv intelligence/.venv
 $env:Path = (Resolve-Path intelligence/.venv/Scripts).Path + ";" + $env:Path
 python -m pip install -e "./intelligence[dev]"
+python -m pip install -r backend/requirements.txt
 Set-Location frontend
 npm.cmd ci
 npm.cmd run build

@@ -8,6 +8,7 @@ import { WeatherCard, AirQualityCard } from '../components/dashboard/Readings'
 import AdvisoryCard from '../components/dashboard/AdvisoryCard'
 import ForecastPreview from '../components/dashboard/ForecastPreview'
 import { EmergencyCard, ProfileSummary } from '../components/dashboard/Summaries'
+import AdvisoryHistory from '../components/dashboard/AdvisoryHistory'
 
 function Readings({ weather, air, meta }: import('../api/dashboard').DashboardResponse) {
   return <div className="grid gap-5 md:grid-cols-2">
@@ -17,7 +18,7 @@ function Readings({ weather, air, meta }: import('../api/dashboard').DashboardRe
 }
 
 export default function DashboardPage() {
-  const { profile } = useAccount()
+  const { profile, session } = useAccount()
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -41,6 +42,7 @@ export default function DashboardPage() {
           </>}
         </EnvironmentalPanel>
         <ProfileSummary profile={profile} />
+        <AdvisoryHistory key={session?.email} />
       </> : <section className="panel">
         <h2 className="text-2xl font-bold">Set up your profile</h2>
         <p className="my-4">Save your city and preferences to see current conditions.</p>
