@@ -58,14 +58,19 @@ function Request({ children, historical }: PanelProps) {
   return <>
     <p className="rounded-xl bg-navy px-5 py-3 text-base text-white">
       <strong>Live lookup · {meta.city}</strong> · Checked {ist(meta.clock)} ·
-      {' '}<a className="underline" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>
+      {' '}{meta.freshness} &middot; Regional model estimates from{' '}
+      <a className="underline" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>. Local ground-station readings may differ.
     </p>
-    {meta.freshness === 'recent' && data.weather && data.air && forecast?.length && advisory &&
+    {meta.freshness === 'recent' && data.weather && data.air && !!forecast?.length && advisory &&
       period !== 'Invalid timing' && period !== 'Expired' ?
       children({ ...data, forecast, advisory }) : <>
         <div role="alert" className="panel border-orange-300 text-warning">
           <h2 className="text-xl font-bold">{meta.freshness === 'stale' ? 'Outdated observations' : 'Data unavailable'}</h2>
-          <p>Current readings or forecast coverage are incomplete. Check local updates before planning activities.</p>
+          {period === 'Expired' && advisory && <p>Expired &middot; Period ended {ist(advisory.end)}.</p>}
+          {!forecast?.length && <p>No forecast dates are available.</p>}
+          {(!data.air || !data.weather) && <p>Current weather or air quality is missing.</p>}
+          {period === 'Invalid timing' && <p>Advisory timing is unavailable.</p>}
+          <p>Refresh or check local updates before planning activities.</p>
           {retry}
         </div>
         {meta.freshness === 'stale' && historical?.(data)}

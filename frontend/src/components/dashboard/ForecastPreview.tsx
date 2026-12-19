@@ -20,7 +20,7 @@ export default function ForecastPreview({ days, coldSpell, city, advisory }: {
       </div>
       <ol className="grid grid-cols-5 text-center text-base">
         {days.map(day => <li key={day.date} className="max-sm:mx-auto max-sm:max-w-10">
-          {day.date}<strong className="block text-lg">{day.lowC}°C</strong>
+          {day.date}<strong className="block text-lg">{Number.isFinite(day.lowC) ? day.lowC + '\u00b0C' : 'N/A'}</strong>
         </li>)}
       </ol>
       <p className="mt-4">Compare walk times, check PM2.5 and copy a family note in Hindi or English.</p>

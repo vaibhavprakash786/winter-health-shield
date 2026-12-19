@@ -1,4 +1,5 @@
-import { HeartPulse, Menu, Phone } from 'lucide-react'
+import Brand from './Brand'
+import { Menu, Phone } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAccount } from '../AccountProvider'
 import { EnvironmentalProvider } from '../context/EnvironmentalProvider'
@@ -20,9 +21,7 @@ export default function AppLayout({ routes }: { routes: typeof import("../App").
       <a href="#content" className="sr-only focus:not-sr-only focus:bg-white">Skip to content</a>
       <header className="sticky top-0 z-20 border-b border-blue-100 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 p-3 sm:p-5">
-          <span className="flex items-center gap-2 text-xl font-bold">
-            <HeartPulse className="text-pine" size={32} aria-hidden />Winter Heart Shield
-          </span>
+          <Brand />
           <button ref={toggle} aria-expanded={open} aria-controls="app-links"
             className="control px-1 lg:hidden" onClick={() => {
               if (!open) window.scrollTo(0, 0)

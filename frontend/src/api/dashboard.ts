@@ -70,7 +70,13 @@ export function category(value: number, scale: string) {
   return bands[[50, 100, 200, 300, 400, 500].findIndex(limit => value <= limit)]
 }
 
+export function displayCity(city: string) {
+  return city.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN')
+    .replace(/(^|[\s-])\p{L}/gu, part => part.toLocaleUpperCase('en-IN'))
+}
+
 export function ist(timestamp: string) {
+  if (!timestamp || !Number.isFinite(Date.parse(timestamp))) return 'unavailable'
   return new Date(timestamp).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
   }) + ' IST'

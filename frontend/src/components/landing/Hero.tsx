@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, ChevronDown, Snowflake } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { timeline } from '../../api/timeline'
 import { analyze } from '../../api/engine'
 import { ist, type DashboardResponse } from '../../api/dashboard'
 import { useAccount } from '../../AccountProvider'
@@ -20,6 +21,9 @@ export default function Hero() {
       const result = await analyze(AbortSignal.timeout(30000), city.trim())
       if (result.meta.freshness !== 'recent' || !result.weather || !result.air || !result.advisory)
         throw new Error('Fresh observations are unavailable for this city.')
+      const status = timeline(result.advisory, result.meta.clock)
+      if (status === 'Expired' || status === 'Invalid timing')
+        throw new Error('This advisory has expired or its timing is unavailable. Try again later.')
       setOutlook(result)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Try again later.')
@@ -31,12 +35,13 @@ export default function Hero() {
     <section className="winter">
       <div className="wrap grid items-center gap-12 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-24">
         <div>
-          <p className="eyebrow"><Snowflake aria-hidden /> Winter heart health</p>
+          <p className="eyebrow"><Snowflake aria-hidden /> Cold and air quality advisories</p>
           <h1 className="my-6 text-[clamp(2.25rem,4.8vw,4.25rem)] leading-[1.07] font-bold tracking-[-.055em] text-balance">
-            Your morning walk, <span className="block text-ocean">an hour or two later?</span>
+            Plan ahead for <span className="block text-ocean">winter heart health</span>
           </h1>
           <p className="max-w-xl text-xl text-slate-700 sm:text-2xl sm:leading-relaxed">
-            Compare temperatures and PM2.5 within the time you have. Copy a walk plan for family in Hindi or English.
+            Get advance warnings about cold and pollution. Compare the temperature and PM2.5 for two walk times
+            and share a plan with family if you choose.
           </p>
           <div className="mt-7 flex flex-wrap gap-2 sm:gap-4">
             <Link className="primary max-sm:gap-1 max-sm:px-3" to={session ? '/dashboard' : '/register'}>{session ? 'Dashboard' : 'Get started'} <ArrowRight aria-hidden /></Link>
@@ -77,6 +82,7 @@ export default function Hero() {
               <p>{outlook.advisory.explanation}</p>
               <p>{ist(outlook.advisory.start)} to {ist(outlook.advisory.end)}</p>
             </div>
+            <p className="text-base">Regional model estimates. Local ground-station readings may differ.</p>
             <a className="underline text-base" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>
           </section>}
         </aside>

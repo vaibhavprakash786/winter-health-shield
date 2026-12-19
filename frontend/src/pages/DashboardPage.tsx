@@ -1,5 +1,6 @@
 import { EnvironmentalPanel, RefreshForecast } from '../context/EnvironmentalProvider'
 import { Link } from 'react-router-dom'
+import OtherPeriods from '../components/dashboard/OtherPeriods'
 import { ist } from '../api/dashboard'
 import { MapPin } from 'lucide-react'
 import { useAccount } from '../AccountProvider'
@@ -31,17 +32,9 @@ export default function DashboardPage() {
       {profile ? <>
         <EnvironmentalPanel activity={profile.activity} historical={data => <Readings {...data} />}>
           {data => <>
-            <AdvisoryCard advisory={data.advisory} />
-            {!!data.warnings?.length && <section className="panel">
-              <h2 className="text-xl font-bold">Other advisory periods</h2>
-              {data.warnings.map(warning => <details key={warning.id} className="mt-3 border-t border-blue-100">
-                <summary className="cursor-pointer py-3 font-semibold text-warning">
-                  {warning.title}
-                  <span className="block text-base text-navy">{ist(warning.start)} to {ist(warning.end)}</span>
-                </summary>
-                <p>{warning.explanation}</p>
-              </details>)}
-            </section>}
+            <AdvisoryCard advisory={data.advisory} clock={data.meta.clock} />
+            {data.forecastIssued && <p className="text-base">Forecast issued {ist(data.forecastIssued)}</p>}
+            <OtherPeriods data={data} />
             <Readings {...data} />
             <ForecastPreview days={data.forecast.slice(0, 5)} coldSpell={data.coldSpell}
               advisory={data.advisory} city={data.meta.city} />

@@ -29,11 +29,16 @@ function HourlyForecast({ day }: { day: ForecastEntry }) {
 }
 
 function AirForecast({ days }: { days: ForecastEntry[] }) {
+  const available = days.filter(day => day.air && category(day.air.aqi, day.air.scale)).length
   const scale = days.find(day => day.air)?.air?.scale
   return (
     <section className="panel">
       <h2 className="flex items-center gap-3 text-2xl font-bold"><Wind aria-hidden /> Air quality forecast</h2>
       <p className="my-3">{scale ?? 'AQI unavailable'} · Longer bars mean higher pollution on a 0–500 scale.</p>
+      {available < days.length && <p className="text-warning">
+        AQI is available for {available} of {days.length} dates. Air quality forecasts may cover fewer days
+        than temperature forecasts. A missing reading tells us nothing about pollution levels.
+      </p>}
       <ul className="divide-y divide-blue-100">
         {days.map(({ date, air }) => {
           const label = air && category(air.aqi, air.scale)
@@ -76,6 +81,7 @@ export default function ForecastExplorer({ meta, days, advisory, clock, coldSpel
       <Suspense fallback={<p role="status">Loading chart…</p>}>
         <DailyForecastChart days={days} selected={selected} coldDays={coldDays} choose={choose} />
       </Suspense>
+      {days.length < 7 && <p className="text-warning">Partial forecast. Only {days.length} of 7 dates available.</p>}
       <p className="my-3">Select a date for details. Values show the low and high.</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
         {days.map(day => (
@@ -91,6 +97,8 @@ export default function ForecastExplorer({ meta, days, advisory, clock, coldSpel
         <p>Low {degrees(selected.lowC)} · High {degrees(selected.highC)}</p>
         <p>{air && band ? `${air.scale} forecast · ${air.aqi} (${band})` : 'AQI forecast unavailable'}</p>
         {overlaps(selected, advisory) && <p className="font-semibold text-warning">{advisory.title}</p>}
+        {selected.hourly && selected.hourly.length > 0 && selected.hourly.length < 24 &&
+          <p className="text-warning">Only {selected.hourly.length} hourly readings are available for this date.</p>}
         <Outing meta={meta} key={selected.at} day={selected} advisory={advisory} clock={clock} />
         <HourlyForecast day={selected} />
       </div>

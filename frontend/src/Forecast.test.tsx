@@ -120,3 +120,27 @@ it('ignores an older request that resolves after a scenario switch', async () =>
   expect(screen.getByText('Routine awareness')).toBeTruthy()
   expect(screen.queryByText('Elevated environmental concern')).toBeNull()
 })
+
+it('orders late detection after the start and labels other periods separately', async () => {
+  const data = await dashboardService.load('combined', 'Morning')
+  const advisory = { ...data.advisory!, start: '2026-12-18T17:30:00+05:30' }
+  delete data.forecast![0]!.air
+  vi.mocked(analyze).mockResolvedValueOnce({ ...data, advisory, warnings: [data.advisory!] })
+  open()
+  await screen.findByText('Active now')
+  const events = screen.getByText('Issued').closest('ol')!
+  expect(Array.from(events.querySelectorAll('time'), t => t.dateTime))
+    .toEqual([advisory.start, advisory.issued, advisory.end])
+  expect(screen.queryByText('Advance notice')).toBeNull()
+  fireEvent.click(screen.getByText(/Other advisory periods/))
+  expect(screen.getByText(/^Upcoming /)).toBeTruthy()
+  expect(screen.getByText(/AQI is available for/)).toBeTruthy()
+})
+
+it('identifies expired advice and withholds planning controls', async () => {
+  const data = await dashboardService.load('combined', 'Morning')
+  vi.mocked(analyze).mockResolvedValueOnce({ ...data, meta: { ...data.meta, clock: period.end } })
+  open()
+  expect((await screen.findByRole('alert')).textContent).toContain('Expired')
+  expect(screen.queryByLabelText('Usual start')).toBeNull()
+})

@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { useRef, useState, type FormEvent } from 'react'
 import { HeartPulse, ArrowRight, Check, Users } from 'lucide-react'
 import { conditions, type Condition } from '../api/profile'
+import { displayCity } from '../api/dashboard'
 import { useAccount } from '../AccountProvider'
 import { Choice, Field, emailValid, useSubmission } from '../components/Fields'
 
@@ -117,7 +118,7 @@ export default function ProfilePage() {
             </div>
             <div className="rounded-xl bg-ice p-4 wrap-anywhere">
               <h3 className="mb-2 font-bold text-pine">Review your profile</h3>
-              <p>{name} · Age {age} · {city}</p>
+              <p>{name} · Age {age} · {displayCity(city)}</p>
               <p>Health information — {selected.join(', ') || 'Left blank'}</p>
               <p>Outdoor time — {activity}</p>
               <p>Family alerts — {enabled ? contact.trim() || 'Requested without email' : 'Off'}</p>

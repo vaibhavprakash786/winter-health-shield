@@ -7,13 +7,23 @@ function instant(value?: string) {
   return Number.isFinite(parsed) && new Date(date).toISOString().startsWith(date) ? parsed : NaN
 }
 
+export function windowStatus(window: Partial<Pick<Advisory, 'start' | 'end'>>, clock: string) {
+  const start = instant(window.start)
+  const end = instant(window.end)
+  const now = instant(clock)
+  if (!(start < end) || !Number.isFinite(now)) return 'Timing unavailable'
+  if (now >= end) return 'Expired'
+  return now >= start ? 'Active now' : 'Upcoming'
+}
+
 export function timeline(advisory: Partial<Advisory> | undefined, clock: string) {
   const [issued, start, end, now] = [advisory?.issued, advisory?.start, advisory?.end, clock].map(instant) as
     [number, number, number, number]
   if (![issued, start, end, now].every(Number.isFinite) || issued > now || start >= end || issued >= end)
     return 'Invalid timing'
-  if (now >= end) return 'Expired'
-  if (now >= start) return 'In progress'
+  const status = windowStatus(advisory ?? {}, clock)
+  if (status === 'Expired') return status
+  if (status === 'Active now') return 'In progress'
   const minutes = Math.floor((start - issued) / 60000)
   if (!minutes) return 'Under one minute'
   const hours = Math.floor(minutes / 60)

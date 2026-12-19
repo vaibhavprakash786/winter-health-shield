@@ -1,3 +1,4 @@
+import { displayCity } from './dashboard'
 import type { Session, HealthProfile } from './profile'
 
 export interface Account { session: Session | null; profile: HealthProfile | null }
@@ -9,5 +10,7 @@ export async function account(action: 'session' | 'register' | 'login' | 'logout
   const data = await response.json()
   if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Account service unavailable.')
   if (action !== 'logout' && (!('session' in data) || !('profile' in data))) throw new Error('Invalid account response.')
-  return data as Account
+  const result = data as Account
+  if (result.profile) result.profile.city = displayCity(result.profile.city)
+  return result
 }

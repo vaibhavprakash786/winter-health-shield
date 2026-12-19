@@ -1,5 +1,6 @@
 import { Clock, HeartPulse, Shirt, Wind, Search, BellRing } from 'lucide-react'
 import { ist, type Advisory } from '../../api/dashboard'
+import { windowStatus } from '../../api/timeline'
 
 const icons = { clock: Clock, air: Wind, layers: Shirt, care: HeartPulse, check: Search }
 
@@ -8,11 +9,11 @@ export function PrecautionsList({ items }: { items: Advisory['precautions'] }) {
     <div className="p-5 sm:p-7">
       <h3 className="mb-4 text-xl font-bold">Suggested precautions</h3>
       <ul className="grid gap-4 xl:grid-cols-2">
-        {items.map(({ icon, text }) => {
+        {items.map(({ icon, text }, index) => {
           const Icon = icons[icon]
           return <li key={icon + text} className="flex items-start gap-3">
             <Icon aria-hidden className="size-10 shrink-0 rounded-xl bg-teal-50 p-2 text-pine" />
-            {text}
+            <span>{index === 0 && <strong>Next step &middot; </strong>}{text}</span>
           </li>
         })}
       </ul>
@@ -20,13 +21,13 @@ export function PrecautionsList({ items }: { items: Advisory['precautions'] }) {
   )
 }
 
-export default function AdvisoryCard({ advisory }: { advisory: Advisory }) {
+export default function AdvisoryCard({ advisory, clock }: { advisory: Advisory; clock: string }) {
   const routine = advisory.level === 'Routine awareness'
   return (
     <section className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
       <div className={`border-l-6 p-5 sm:p-7 ${routine ? 'border-pine bg-teal-50' : 'border-warning bg-orange-50'}`}>
-        <p className={`flex items-center gap-3 font-bold ${routine ? 'text-pine' : 'text-warning'}`}>
-          <BellRing aria-hidden className="shrink-0" />{advisory.level}
+        <p className={`flex flex-wrap items-center gap-2 font-bold ${routine ? 'text-pine' : 'text-warning'}`}>
+          <BellRing aria-hidden className="shrink-0" /><span>{windowStatus(advisory, clock)}</span> <span>{advisory.level}</span>
         </p>
         <h2 className="my-3 text-2xl font-bold tracking-tight sm:text-3xl">{advisory.title}</h2>
         <p>{advisory.explanation}</p>
@@ -38,10 +39,15 @@ export default function AdvisoryCard({ advisory }: { advisory: Advisory }) {
       <PrecautionsList items={advisory.precautions} />
       <details className="border-t border-blue-100 px-5 text-base sm:px-7">
         <summary className="cursor-pointer py-4 font-semibold text-ocean">Advisory details</summary>
-        {advisory.ruleId && <p>Rule {advisory.ruleId} (v{advisory.ruleVersion})</p>}
+        <RuleInfo advisory={advisory} />
         <p>{advisory.factors.join(' · ')}</p>
         <p className="pb-4">{advisory.id} · Issued {ist(advisory.issued)}</p>
       </details>
     </section>
   )
+}
+
+export function RuleInfo({ advisory }: { advisory: Advisory }) {
+  if (!advisory.ruleId && !advisory.ruleVersion) return null
+  return <p>Rule {advisory.ruleId} {advisory.ruleVersion && 'v' + advisory.ruleVersion}</p>
 }

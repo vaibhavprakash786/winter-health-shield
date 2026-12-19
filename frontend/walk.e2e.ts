@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test'
 
-for (const width of [375, 1440]) {
-  test('local accounts and live forecast at ' + width, async ({ page }) => {
+for (const width of [320, 375, 768, 1024, 1440]) {
+  test('local accounts and live forecast at ' + width, async ({ page }, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height: 900 })
     const checkWidth = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    const capture = async (name: string) => {
+      await checkWidth()
+      await expect(page.locator('header a[href="tel:112"]')).toBeVisible()
+      await page.screenshot({ path: testInfo.outputPath(name + '.png'), fullPage: true })
+    }
     const email = 'test' + width + '@example.com'
     const password = crypto.randomUUID()
     const fill = (label: string, value: string) => page.getByLabel(label, { exact: true }).fill(value)
@@ -15,13 +20,17 @@ for (const width of [375, 1440]) {
     await fill('Indian city', 'Patna')
     await click('Get live outlook')
     await expect(page.getByText(/^US AQI .*Checked/)).toBeVisible({ timeout: 30000 })
+    await capture('home')
     await page.goto('/register')
+    await checkWidth()
     await fill('Full name', 'Test Walker')
     await fill('Email address', email)
     await fill('Password', password)
     await fill('Confirm password', password)
     await page.getByRole('checkbox').check()
     await click('Create account')
+    await expect(page.getByLabel('Age', { exact: true })).toBeVisible()
+    await checkWidth()
     await fill('Age', '72')
     await fill('City', 'Patna')
     await click('Continue')
@@ -29,7 +38,7 @@ for (const width of [375, 1440]) {
     await click('Continue')
     await click('Confirm and save')
     await expect(page.getByRole('meter', { name: 'US AQI' })).toBeVisible({ timeout: 30000 })
-    await checkWidth()
+    await capture('dashboard')
     await page.reload()
     await expect(page.getByText(/Hello, Test Walker/)).toBeVisible()
     await page.getByRole('main').getByText('Forecast and advisories').click()
@@ -38,11 +47,22 @@ for (const width of [375, 1440]) {
     await page.getByText(/Family note/).click()
     await page.getByLabel('Note language').selectOption('hi')
     await expect(page.locator('p[lang="hi"]')).toContainText('Patna')
+    await capture('forecast')
+    if (width < 1024) {
+      const menu = page.getByRole('button', { name: 'Menu' })
+      await menu.focus()
+      await page.keyboard.press('Enter')
+      await expect(page.getByRole('navigation')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeFocused()
+      expect(await menu.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+      await click('Menu')
+    } else await expect(page.getByRole('navigation')).toBeVisible()
     await checkWidth()
-    if (width === 375) await click('Menu')
     await click('Log out')
     await expect(page.getByLabel('Indian city')).toBeVisible()
     await page.goto('/login')
+    await checkWidth()
     await fill('Email address', email)
     await fill('Password', password + 'x')
     await click('Sign in')
@@ -50,6 +70,11 @@ for (const width of [375, 1440]) {
     await fill('Password', password)
     await click('Sign in')
     await expect(page.getByText(/Hello, Test Walker/)).toBeVisible()
+    for (const path of ['/family', '/emergency']) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await checkWidth()
+    }
     expect(errors).toEqual([])
   })
 }

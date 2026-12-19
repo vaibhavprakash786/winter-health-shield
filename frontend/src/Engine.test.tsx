@@ -50,3 +50,31 @@ it('excludes identity and contact fields and never substitutes samples on live f
   await expect(analyze(new AbortController().signal)).rejects.toThrow('Live lookup failed')
   expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({})
 })
+
+it('explains overlap, conflicting readings and missing forecasts without implying a match', async () => {
+  const data = await dashboardService.load('combined', 'Morning')
+  const advisory = data.advisory!
+  const day = { ...data.forecast![0]!, hourly: [
+    { at: '2026-12-19T06:00:00+05:30', temperatureC: 6, pm25: 50 },
+    { at: '2026-12-19T07:00:00+05:30', temperatureC: 8, pm25: 80 },
+    { at: '2026-12-19T08:00:00+05:30', temperatureC: 9 },
+  ] }
+  render(<Outing day={day} advisory={advisory} clock={data.meta.clock} />)
+  expect(screen.getByText(/Both walks overlap/)).toBeTruthy()
+  expect(screen.getByText(/warmer start also has higher/)).toBeTruthy()
+  expect(screen.getByText(/No measured start/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Alternative'), { target: { value: '2' } })
+  expect(screen.getByText(/Missing PM2.5 prevents/)).toBeTruthy()
+})
+
+it('normalizes city labels and preserves zero while withholding missing temperatures', async () => {
+  const meta = { simulated: false, clock: '2026-12-19T00:00:00Z', city: ' new  DELHI ' }
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  for (const temperatureC of [0, null]) {
+    fetch.mockResolvedValueOnce(Response.json({ meta, weather: { temperatureC } }))
+    const result = await analyze(new AbortController().signal)
+    expect(result.meta.city).toBe('New Delhi')
+    expect(result.weather?.temperatureC).toBe(temperatureC ?? undefined)
+  }
+})

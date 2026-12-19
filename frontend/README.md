@@ -41,3 +41,16 @@ ruff check .
 ```
 
 For offline Python tests use `python -m pytest -m "not live"`. Browser screenshots are written under the ignored `frontend/test-results` directory.
+
+## Stage 6A integration handoff
+
+The built client and API share the loopback origin. Vite alone cannot run the account or environmental flows. For a frontend-only environment, substitute `frontend/.venv` for `intelligence/.venv` in both Python setup lines above. Keep test accounts fictional.
+
+| Boundary | Local behavior | Work to agree with Member 3 |
+| --- | --- | --- |
+| src/api/account.ts and AccountProvider.tsx | Same-origin JSON POST to /api/session, /api/register, /api/login, /api/logout and /api/profile. The server owns cookies and SQLite. Profile saves include accountEmail. | Replace local sign-in and session recovery with Cognito. Map verified identity to the protected profile service, enforce ownership server-side, handle expiry and sign-out, and remove reliance on client-supplied email for identity. |
+| src/api/engine.ts and serve.py | /api/outlook accepts a public city. /api/advisories takes an empty object and uses the signed-in profile. Both use POST. Python invokes the intelligence handler and enriches its dashboard response. | Agree public and authenticated access, origins, authorization, timeout and error handling. Preserve nullable readings, US AQI scale, provider times, freshness, rule metadata, secondary windows and hourly PM2.5. Verify recent, partial and expired fixtures together before changing transport. |
+| src/api/dashboard.ts, conditions.ts and walk.ts | Dashboard types and display helpers coexist with test fixtures. The development conditions preview uses a static mock. Walk comparison uses the returned hourly series and union of warning windows. | Keep live failures separate from fixtures. Retain window boundaries and units. Confirm cross-midnight activity handling with Member 2. |
+| src/api/notifications.ts and family components | History is an in-memory preview list. A mail link opens a draft. A copied note gives no delivery evidence. | Agree recipient verification, consent withdrawal, persistent history and actual provider delivery states before enabling dispatch. |
+
+Window labels use the response clock. Refresh retrieves a new snapshot. Secondary periods currently lack separate rule versions, issue times and precautions. Only show information supplied for each window. Keep emergency assistance independent of environmental responses.

@@ -20,18 +20,22 @@ export default function Outing({ meta, day, advisory, clock }: {
   })
   const [delay, setDelay] = useState(8)
   const a = slots[first], b = slots[second]
-  if (!a || !b) return <p className="mt-3">Choose a date with two upcoming readings to compare outings.</p>
+  if (!a || !b) return <p className="mt-3">Comparison unavailable. Choose a date with at least two future temperature readings.</p>
   const delta = Math.round((b.temperatureC - a.temperatureC) * 10) / 10
   const windows = day.windows ?? (advisory.level === 'Routine awareness' ? [] : [advisory])
   const minutes = (at: string) => overlapMinutes(at, windows)
   const { match, reason } = findStart(slots, a, delay, windows)
+  const usualMinutes = minutes(a.at)
+  const alternativeMinutes = minutes(b.at)
+  const gap = (Date.parse(b.at) - Date.parse(a.at)) / 3600000
+  const conflict = hasParticles(a) && hasParticles(b) && delta * (b.pm25 - a.pm25) > 0
   const row = (slot: typeof a) => [
     time.format(new Date(slot.at)), slot.temperatureC + '\u00b0C',
     'PM2.5 ' + slot.pm25 + ' \u00b5g/m\u00b3', minutes(slot.at) + ' / 30 min',
   ].join('  |  ')
   return <section className="mt-5 rounded-2xl bg-white p-4 sm:p-6" aria-label="Outing comparison">
     <h4 className="flex items-center gap-3 text-xl font-bold"><Footprints aria-hidden className="text-pine" /> Compare a 30-minute walk</h4>
-    <p className="mt-1 text-base">Start temperatures and time inside the advisory period · IST</p>
+    <p className="mt-1 text-base">Choose two starts to compare. The search below uses your maximum delay · IST</p>
     <div className="my-4 grid gap-3 sm:grid-cols-2">
       {[a, b].map((slot, i) => {
         const Icon = i ? Sun : Sunrise
@@ -61,15 +65,23 @@ export default function Outing({ meta, day, advisory, clock }: {
       'Alternative starts ' + Math.abs(delta) + '°C ' + (delta > 0 ? 'warmer' : 'cooler')}</p>
     {hasParticles(a) && hasParticles(b) && <p>{b.pm25 === a.pm25 ? 'Same forecast PM2.5' :
       'PM2.5 is ' + Number(Math.abs(b.pm25 - a.pm25).toFixed(1)) + ' \u00b5g/m\u00b3 ' + (b.pm25 > a.pm25 ? 'higher' : 'lower')}</p>}
+    <div role="status" className="mt-2 space-y-1 font-semibold text-warning">
+      {usualMinutes != null && alternativeMinutes != null && usualMinutes > 0 && alternativeMinutes > 0 &&
+        <p>Both walks overlap an advisory period.</p>}
+      {conflict && <p>The warmer start also has higher PM2.5.</p>}
+      {(!hasParticles(a) || !hasParticles(b)) && <p>Missing PM2.5 prevents a pollution comparison.</p>}
+      {(gap < 0 || gap > delay) && <p>The selected alternative is outside your delay window.</p>}
+    </div>
     <div className="my-4 rounded-xl bg-teal-50 p-4">
       <label className="flex flex-wrap items-center gap-3 font-semibold">I can delay my walk by up to
         <select className="entry w-auto" value={delay} onChange={e => setDelay(Number(e.target.value))}>
           {[1, 2, 4, 6, 8].map(n => <option key={n} value={n}>{n} {n === 1 ? 'hour' : 'hours'}</option>)}
         </select>
       </label>
-      <p className="mt-3">{match ? 'First forecast start with warmer air, lower PM2.5 and no extra advisory minutes' : reason}</p>
-      {match && <button className="primary mt-2" onClick={() => setSecond(slots.indexOf(match))}>
-        Compare {time.format(new Date(match.at))} with my usual start
+      <p role="status" className="mt-3">{match ? 'Earliest available match with warmer air, lower PM2.5 and no extra advisory minutes' : reason}</p>
+      {match === b && <p className="font-bold">Showing the earliest match at {time.format(new Date(b.at))} IST.</p>}
+      {match && match !== b && <button className="primary mt-2" onClick={() => setSecond(slots.indexOf(match))}>
+        Compare {time.format(new Date(match.at))} IST with my usual start
       </button>}
     </div>
     <p className="text-base">Start-time estimates only. Lower pollution can still be harmful. Check local conditions before leaving.</p>
