@@ -9,6 +9,7 @@ import AdvisoryCard from '../components/dashboard/AdvisoryCard'
 import ForecastPreview from '../components/dashboard/ForecastPreview'
 import { EmergencyCard, ProfileSummary } from '../components/dashboard/Summaries'
 import AdvisoryHistory from '../components/dashboard/AdvisoryHistory'
+import SunlightCard from '../components/dashboard/SunlightCard'
 
 function Readings({ weather, air, meta }: import('../api/dashboard').DashboardResponse) {
   return <div className="grid gap-5 md:grid-cols-2">
@@ -37,6 +38,7 @@ export default function DashboardPage() {
             {data.forecastIssued && <p className="text-base">Forecast issued {ist(data.forecastIssued)}</p>}
             <OtherPeriods data={data} />
             <Readings {...data} />
+            <SunlightCard data={data} />
             <ForecastPreview days={data.forecast.slice(0, 5)} coldSpell={data.coldSpell}
               advisory={data.advisory} city={data.meta.city} />
           </>}

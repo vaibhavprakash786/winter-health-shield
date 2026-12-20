@@ -1,6 +1,7 @@
 import type { Account } from './api/account'
 import { House, LogIn, UserPlus, ClipboardList, LayoutDashboard,
-  CloudSun, Users, Phone, type LucideIcon } from 'lucide-react'
+  CloudSun, Sun, Users, Phone, type LucideIcon } from 'lucide-react'
+import SunlightPage from './pages/SunlightPage'
 import { Link, Route, Routes } from 'react-router-dom'
 import { ConditionsPreview } from './ConditionsPreview'
 import AppLayout from './layouts/AppLayout'
@@ -20,6 +21,7 @@ export const routes: { path: string; title: string; icon: LucideIcon; public?: b
   { path: '/register', title: 'Register', icon: UserPlus, public: true },
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
   { path: '/forecast', title: 'Forecast and advisories', icon: CloudSun },
+  { path: '/sunlight', title: 'Sunlight Planner', icon: Sun },
   { path: '/family', title: 'Family care', icon: Users },
   { path: '/profile', title: 'Health profile', icon: ClipboardList },
   { path: '/emergency', title: 'Emergency assistance', icon: Phone },
@@ -48,6 +50,7 @@ export default function App({ initial }: { initial?: Account }) {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/forecast" element={<ForecastPage />} />
+          <Route path="/sunlight" element={<SunlightPage />} />
           <Route path="/family" element={<FamilyPage />} />
           <Route path="/emergency" element={<EmergencyPage />} />
           {import.meta.env.DEV && <Route path="/dev/conditions" element={<ConditionsPreview />} />}

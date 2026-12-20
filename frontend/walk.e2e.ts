@@ -76,5 +76,29 @@ for (const width of [320, 375, 768, 1024, 1440]) {
       await checkWidth()
     }
     expect(errors).toEqual([])
+    if (width === 320 || width === 1440) {
+      await page.goto('/dashboard')
+      await click('View History')
+      await expect(page.getByText(/Recorded:|No saved advisories/).first()).toBeVisible()
+      await page.getByText('View full plan').click()
+      await expect(page).toHaveURL(/\/sunlight$/)
+      await page.reload()
+      await expect(page.getByRole('heading', { name: 'No window suggested' })).toBeVisible()
+      await expect(page.getByText(/Air estimate · US AQI/)).toBeVisible()
+      await capture('sunlight-live')
+      await click('Explore fictional demo scenarios')
+      await expect(page.getByText('Favourable daylight opportunity')).toBeVisible()
+      await capture('sunlight-demo')
+      await page.getByLabel('Compare with another hour').selectOption({ index: 2 })
+      await page.getByLabel('Example forecast').selectOption('1')
+      await expect(page.getByText('No window suggested')).toBeVisible()
+      await expect(page.getByRole('button', { name: /Copy daylight/ })).toHaveCount(0)
+      await checkWidth()
+      if (width === 1440) {
+        await page.setViewportSize({ width: 720, height: 450 })
+        await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 720)
+      }
+      expect(errors).toEqual([])
+    }
   })
 }

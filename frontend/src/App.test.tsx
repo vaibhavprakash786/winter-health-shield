@@ -17,10 +17,10 @@ function openRoute(path: string) {
 it.each(routes)('renders $path with emergency access', ({ path, title }) => {
   openRoute(path)
   expect(screen.getByRole('heading', { level: 1 }).textContent)
-    .toBe(path === '/' ? 'Plan ahead for winter heart health' : title)
+    .toBe(path === '/' ? 'Plan ahead for winter heart health' : path === '/sunlight' ? 'Smart Sunlight Planner' : title)
   const header = within(screen.getByRole('banner'))
   expect(header.getByRole('link', { name: /112/ }).getAttribute('href')).toBe('tel:112')
-  if (['/profile', '/dashboard', '/forecast', '/family', '/emergency'].includes(path)) {
+  if (['/profile', '/dashboard', '/forecast', '/sunlight', '/family', '/emergency'].includes(path)) {
     expect(screen.getByRole('link', { current: 'page' }).textContent).toBe(title)
   }
 })

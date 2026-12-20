@@ -89,6 +89,7 @@ class App(SimpleHTTPRequestHandler):
             "/index.html",
             "/dashboard",
             "/forecast",
+            "/sunlight",
             "/family",
             "/profile",
             "/emergency",

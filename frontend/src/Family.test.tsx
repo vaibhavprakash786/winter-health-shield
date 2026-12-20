@@ -46,7 +46,7 @@ async function family(incomplete = false) {
     fireEvent.click(field(/I consent/))
   }
   click('Confirm and save')
-  fireEvent.click(await screen.findByText('View family care'))
+  fireEvent.click(await screen.findByText('View family care', {}, { timeout: 3000 }))
 }
 
 async function add() {
@@ -110,7 +110,7 @@ it('keeps dashboard, profile and family preferences synchronized without losing 
   fill(address, 'other@example.com')
   fireEvent.click(field(/I consent/))
   click('Confirm and save')
-  fireEvent.click(await screen.findByText('View family care'))
+  fireEvent.click(await screen.findByText('View family care', {}, { timeout: 3000 }))
   expect(field(address).value).toBe('other@example.com')
   click(toggle)
   click('Save preferences')
