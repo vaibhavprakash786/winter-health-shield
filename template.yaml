@@ -48,6 +48,12 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
       UsernameConfiguration: {CaseSensitive: false}

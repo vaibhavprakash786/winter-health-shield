@@ -5,7 +5,9 @@ import HeartHealthPage from './pages/HeartHealthPage'
 import SunlightPage from './pages/SunlightPage'
 import { Shirt } from 'lucide-react'
 import WardrobePage from './pages/WardrobePage'
-import { Link, Route, Routes } from 'react-router-dom'
+import { cloud } from './api/transport'
+import PreventiveEducation from './components/planner/PreventiveEducation'
+import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { ConditionsPreview } from './ConditionsPreview'
 import AppLayout from './layouts/AppLayout'
 import PublicLayout from './layouts/PublicLayout'
@@ -16,7 +18,7 @@ import DashboardPage from './pages/DashboardPage'
 import ForecastPage from './pages/ForecastPage'
 import FamilyPage from './pages/FamilyPage'
 import EmergencyPage from './pages/EmergencyPage'
-import { AccountProvider } from './AccountProvider'
+import { AccountProvider, useAccount } from './AccountProvider'
 
 export const routes: { path: string; title: string; icon: LucideIcon; public?: boolean }[] = [
   { path: '/', title: 'Home', icon: House },
@@ -31,6 +33,12 @@ export const routes: { path: string; title: string; icon: LucideIcon; public?: b
   { path: '/profile', title: 'Health profile', icon: ClipboardList },
   { path: '/emergency', title: 'Emergency assistance', icon: Phone },
 ]
+
+function PersonalRoutes() {
+  const { session } = useAccount()
+  // Local SQLite development retains the fictional guest previews.
+  return cloud && !session ? <Navigate replace to="/login" /> : <Outlet />
+}
 
 function NotFound() {
   return (
@@ -48,10 +56,24 @@ export default function App({ initial }: { initial?: Account }) {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<LandingPage />} />
+          <Route path="/welcome" element={<Navigate replace to="/" />} />
+          <Route path="/education" element={<PreventiveEducation profile={null} />} />
+          <Route path="/privacy" element={<article className="panel space-y-4">
+            <h1 className="heading">Privacy and limitations</h1>
+            <p>City searches use Open-Meteo. Weather and US AQI readings can be delayed or missing.
+              Environmental guidance cannot diagnose illness or establish medical safety.</p>
+            <p>{cloud ? 'Amazon Cognito manages sign-in. DynamoDB stores your profile, family preferences, advisory history and any planner backups you save.' :
+              'Local development accounts use an unencrypted database on this computer.'}
+              Use fictional details for this demonstration. Sign out on shared devices.</p>
+            {cloud && <p>History is marked for expiry after 90 days. Profiles and saved backups have no automatic expiry.
+              Use your profile to export or delete account data. Recovery copies may persist after deletion.</p>}
+            <Link className="control underline" to="/emergency">Emergency assistance</Link>
+          </article>} />
           <Route path="/register" element={<AuthPage key="register" register />} />
           <Route path="/login" element={<AuthPage key="login" />} />
         </Route>
         <Route element={<AppLayout routes={routes} />}>
+          <Route element={<PersonalRoutes />}>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/heart-health" element={<HeartHealthPage />} />
@@ -59,6 +81,7 @@ export default function App({ initial }: { initial?: Account }) {
           <Route path="/sunlight" element={<SunlightPage />} />
           <Route path="/wardrobe" element={<WardrobePage />} />
           <Route path="/family" element={<FamilyPage />} />
+          </Route>
           <Route path="/emergency" element={<EmergencyPage />} />
           {import.meta.env.DEV && <Route path="/dev/conditions" element={<ConditionsPreview />} />}
           <Route path="*" element={<NotFound />} />

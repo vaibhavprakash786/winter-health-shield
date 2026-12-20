@@ -56,7 +56,11 @@ function Footer() {
       <div className="wrap">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <Brand />
-          <nav className="links flex flex-wrap gap-x-6" aria-label="Footer"><SectionLinks /></nav>
+          <nav className="links flex flex-wrap gap-x-6" aria-label="Footer"><SectionLinks />
+            <Link to="/education">Preventive education</Link>
+            <Link to="/privacy">Privacy and limitations</Link>
+            <Link to="/emergency">Emergency assistance</Link>
+          </nav>
           <a className="control bg-white text-emergency hover:underline" href="tel:112">
             <Phone aria-hidden size={20}/> India emergency · 112
           </a>

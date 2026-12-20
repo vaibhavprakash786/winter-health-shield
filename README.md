@@ -49,3 +49,21 @@ npm.cmd run e2e
 The build checks TypeScript. Contract tests are included in the offline suite. Playwright uses Chrome and starts its own server on port 4186 with temporary accounts. It prefers the root virtual environment, then frontend/.venv, then Python on PATH. Keep port 4186 free. Provider failures can affect live and browser tests.
 
 AWS tests use mocks. Local setup does not provision cloud resources. See [deployment notes](backend/DEPLOY.md) and the [release checklist](frontend/handoff/member-3.md) for the separate AWS workflow.
+
+## Stage 7B.3 deployment status
+
+On 20 December 2026, the [staging entry](https://byojdk3yue.execute-api.ap-south-1.amazonaws.com/welcome)
+served a sign-in link. The root and emergency page redirected to Cognito. There is no verified public release URL yet.
+See [live observations and release gates](backend/DEPLOY.md#public-release-review) before deploying.
+The release branch is feature/public-deployment. Keep the AWS environment separate from the local SQLite preview.
+
+| Cloud access | Location |
+| --- | --- |
+| Public | / and /welcome for the project overview, city search and general outlook, /#features and /#how-it-works |
+| Public | /register for email confirmation, /login for login and password recovery, /privacy for limitations and privacy, /education, /emergency |
+| Signed in | /profile for profile, account settings, export and deletion, /dashboard for personalized readings and history, /family for contacts |
+| Signed in | /heart-health for planner, records and backups, /forecast, /sunlight, /wardrobe |
+| Public API in SAM | GET /api/health and POST /api/outlook |
+| Protected API in SAM | Other POST /api/{action} requests require a Cognito ID token |
+
+Local development retains fictional previews. Never publish the local server as the cloud application.

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { cloud } from './api/transport'
 import { account, type Account } from './api/account'
 import type { HealthProfile, LoginInput, RegistrationInput } from './api/profile'
 import { createHistory, type HistoryService } from './api/notifications'
@@ -42,6 +43,18 @@ export function AccountProvider({ children, initial }: { children: ReactNode; in
     return () => { active = false }
   }, [initial])
 
+  useEffect(() => {
+    if (!cloud || !state.session) return
+    function expire() {
+      history.clear()
+      defaultPlannerStorage.clearUserState(accountStorageKey(state.session?.email))
+      setState(guest)
+      setError('Your session has ended. Please log in again.')
+    }
+    window.addEventListener('account-expired', expire)
+    return () => window.removeEventListener('account-expired', expire)
+  }, [history, state.session])
+
   async function signIn(action: 'register' | 'login', input: LoginInput) {
     const result = await account(action, input)
     history.clear()
@@ -75,6 +88,6 @@ export function AccountProvider({ children, initial }: { children: ReactNode; in
   }
   return <Context.Provider value={actions}>
     {error && <p className="panel text-warning" role="alert">{error}</p>}
-    {loading && pathname !== '/emergency' ? <p role="status" className="panel">Opening your account…</p> : children}
+    {loading && !['/', '/welcome', '/privacy', '/education', '/emergency'].includes(pathname) ? <p role="status" className="panel">Opening your account…</p> : children}
   </Context.Provider>
 }

@@ -50,3 +50,21 @@ npm.cmd --prefix frontend run e2e
 Use synthetic accounts on staging. Test signed-out deep links, password recovery, two-user data isolation, history, planner rollover and provider failure. Connect CloudWatch alarms to an operator. Review dead letters and pending delivery reservations before retries. History expires after 90 days and alert reservations after 30 days. Profile scans suit small pilots. Review scaling, privacy, export and deletion, backup restore and provider licensing before public use. The checklist stays local unless the user saves an account backup. Journal entries are held in memory until explicitly backed up. Verify backup conflicts and deletion with disposable accounts.
 
 Roll back by deploying the last tested stack and matching web build. Disable the schedule before teardown. Review stack-prefixed SNS topics for cleanup. Cognito and DynamoDB are retained when deleting the stack and may continue to incur costs.
+
+## Public release review
+
+Fresh signed-out Chrome observations on 20 December 2026 for
+https://byojdk3yue.execute-api.ap-south-1.amazonaws.com in ap-south-1
+
+- GET /welcome returned a single sign-in link to /. The root, /dashboard and /emergency led to Cognito hosted login with callback /callback and client 3ntjfa22s6jrg2u3hnqmqp8lk4. No registration link was visible. Verify the pool setting and browser client separately.
+- GET /api/health and POST requests to /api/outlook, /api/session, /api/history, /api/planner and /api/export returned 401.
+- The merged source at 74aef8ff343673f9c5831aa4ec975420f725c91a has no such hosted login gateway or callback. The API hostname establishes API Gateway as the entry point only. The upstream host, stack, pool, integration code and deployed revision remain unknown. Do not deploy the default template over this environment.
+
+### Reconcile before requesting execution approval
+
+1. With an approved read-only role, map API byojdk3yue to its CloudFormation resources. Inspect routes, integrations, authorizers, stages and custom HTML handling. Compare the running template, parameters, Lambda versions and static artifact provenance to Git. Check Amplify and CloudFront ownership. Preserve private staging and a matched rollback build.
+2. Review the pool, clients, email delivery limits, signup protections, MFA, IAM policies and access to logs. The proposed template explicitly permits signup and verified email recovery. Do not change an invite-only staging pool without owner approval. Check signup, resend and reset throttling independently of API throttling. A generic registration response cannot hide Cognito responses from direct callers.
+3. On the approved public host serve static assets and SPA deep links without an authentication redirect. Exclude API and callback paths from HTML fallback. Keep the JWT authorizer and exact CORS origin. Confirm the non-secret browser client and API output before building. If separate hosting is required, price it and obtain approval first.
+4. Review billing alerts, actual and forecast spend and expected traffic. At 1,000 city searches per day plan for about 30,000 monthly API requests and Lambda invocations before retries, sessions and private activity. Include hosting transfer, log ingestion, active users, email, storage and recovery costs. SAM sets 10 requests per second with burst 20. Verify actual limits. Leave optional integrations off.
+5. Require separate approval for the reviewed production change set. Run the acceptance checks in STAGING.md and repeat on mobile and desktop in fresh sessions. Confirm emergency access during API failure, email delivery, refresh, expiry, isolation and deletion with two disposable inboxes. Remove test identities and associated data.
+6. Verify alarm delivery, 14-day log retention, API 5xx and throttles, Lambda errors, provider failures and dead letters. If private data is exposed, restrict access immediately. Restore the previous routing, template parameters and matching assets, then retest signed-out API denial and account isolation. Preserve retained tables and pools.
