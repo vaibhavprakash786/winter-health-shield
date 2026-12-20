@@ -264,3 +264,17 @@ def test_export_and_delete_only_current_user(table, monkeypatch):
     assert not cloud.lookup(table, "one")
     assert cloud.lookup(table, "two")
     assert call(table, "session", "one")["statusCode"] == 401
+
+@pytest.mark.parametrize("action", [
+    "session", "profile", "history", "planner", "outfit", "deliveries",
+    "export", "delete", "advisories",
+])
+def test_no_identity_from_request_body(action):
+    event = {
+        "rawPath": "/api/" + action,
+        "requestContext": {},
+        "body": json.dumps({"owner": "other", "accountEmail": "other@example.com"}),
+    }
+    table = Mock()
+    assert cloud.http(event, table)["statusCode"] == 401
+    assert not table.mock_calls

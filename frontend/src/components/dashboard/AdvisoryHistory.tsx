@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { apiFetch } from '../../api/transport'
 
 import { useState } from 'react'
@@ -14,6 +15,7 @@ interface HistoryRecord {
 }
 
 export default function AdvisoryHistory() {
+  const { t, display, advisoryText } = useLanguage()
   const [records, setRecords] = useState<HistoryRecord[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -49,10 +51,10 @@ export default function AdvisoryHistory() {
 
   return (
     <section className="panel">
-      <h2 className="text-2xl font-bold">Advisory History</h2>
+      <h2 className="text-2xl font-bold">{t("Advisory History")}</h2>
 
       <p className="my-3">
-        Review your previous environmental advisories.
+        {t("Review your previous environmental advisories.")}
       </p>
 
       <button
@@ -61,23 +63,23 @@ export default function AdvisoryHistory() {
         onClick={loadHistory}
         disabled={loading}
       >
-        {loading ? 'Loading...' : 'View History'}
+        {display(loading ? 'Loading...' : 'View History')}
       </button>
 
-      {error && <p role="alert" className="mt-3 text-warning">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-warning">{display(error)}</p>}
 
       {records?.length === 0 && (
-        <p className="mt-4">No saved advisories yet.</p>
+        <p className="mt-4">{t("No saved advisories yet.")}</p>
       )}
 
       <div className="mt-4 space-y-3">
         {records?.map(record => (
           <div key={record.advisory_id} className="rounded-xl border p-4">
-            <h3 className="font-bold">{record.title}</h3>
-            <p>{record.city} · {record.level}</p>
-            <p>From: {ist(record.start_time)}</p>
-            <p>Until: {ist(record.end_time)}</p>
-            <p className="text-sm">Recorded: {ist(record.recorded_at)}</p>
+            <h3 className="font-bold">{advisoryText(record.title)}</h3>
+            <p>{record.city} · {display(record.level)}</p>
+            <p>{t("From:")} {display(ist(record.start_time))}</p>
+            <p>{t("Until:")} {display(ist(record.end_time))}</p>
+            <p className="text-sm">{t("Recorded:")} {display(ist(record.recorded_at))}</p>
           </div>
         ))}
       </div>

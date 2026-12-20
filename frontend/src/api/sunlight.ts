@@ -1,3 +1,4 @@
+import { displayLocale, translate } from '../language'
 import { category, type DashboardResponse, type Metadata } from './dashboard'
 
 export interface DaylightHour {
@@ -30,11 +31,11 @@ export interface DaylightPlan {
 }
 
 const zone = 'Asia/Kolkata'
-export function localDay(at: string) {
-  return new Date(at).toLocaleDateString('en-IN', { timeZone: zone, dateStyle: 'medium' })
+export function localDay(at: string, locale = 'en-IN') {
+  return new Date(at).toLocaleDateString(locale, { timeZone: zone, dateStyle: 'medium' })
 }
 export function time(at: string) {
-  return new Date(at).toLocaleTimeString('en-IN', { timeZone: zone, timeStyle: 'short' })
+  return new Date(at).toLocaleTimeString(displayLocale(), { timeZone: zone, timeStyle: 'short' })
 }
 export function range(hour: DaylightHour) {
   return time(hour.at) + ' – ' + time(new Date(Date.parse(hour.at) + 3600000).toISOString()) + ' IST'
@@ -102,8 +103,8 @@ export function familyPlan(plan: DaylightPlan) {
   if (!hour) return ''
   return [
     plan.meta.simulated ? 'DEMONSTRATION ONLY · Fictional forecast' : 'Daylight plan',
-    plan.meta.city, localDay(hour.at), range(hour), hour.temperatureC + ' °C',
+    plan.meta.city, localDay(hour.at, displayLocale()), range(hour), hour.temperatureC + ' °C',
     'US AQI ' + hour.usAqi, 'UV ' + hour.uv, protection,
     'Recheck local advisories first. This is a possible start window, not a recommended exposure duration.',
-  ].join('\n')
+  ].map((line, index) => index === 1 ? line : translate(line, displayLocale())).join('\n')
 }

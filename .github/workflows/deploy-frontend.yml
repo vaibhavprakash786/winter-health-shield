@@ -1,0 +1,85 @@
+name: Deploy Frontend to AWS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - "backend/site_gateway.py"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-south-1
+      GATEWAY_FUNCTION_NAME: winter-heart-shield-staging-site-Gateway-1MQQoz1GFQlJ
+      VITE_API_URL: https://byojdk3yue.execute-api.ap-south-1.amazonaws.com
+      VITE_USER_POOL_ID: ap-south-1_B37Yl6XZj
+      VITE_USER_POOL_CLIENT_ID: 4lkngomvc6aa0sh34kcubmsgos
+      VITE_SCANS: "true"
+      VITE_ALERTS: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Run frontend lint, typecheck, and unit tests
+        run: |
+          npm run lint --prefix frontend
+          npm test --prefix frontend -- --maxWorkers=2
+
+      - name: Build production frontend bundle
+        run: npm run build --prefix frontend -- --outDir dist-cloud
+
+      - name: Package public SPA Lambda bundle
+        run: |
+          mkdir -p build/gateway/web
+          cp backend/site_gateway.py build/gateway/site_gateway.py
+          cp -r frontend/dist-cloud/* build/gateway/web/
+          cd build/gateway
+          zip -r ../gateway.zip site_gateway.py web/
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy updated frontend to Gateway Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name "${{ env.GATEWAY_FUNCTION_NAME }}" \
+            --zip-file fileb://build/gateway.zip \
+            --region "${{ env.AWS_REGION }}"
+          aws lambda wait function-updated \
+            --function-name "${{ env.GATEWAY_FUNCTION_NAME }}" \
+            --region "${{ env.AWS_REGION }}"
+
+      - name: Smoke-check live public URL
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "${VITE_API_URL}/")
+          echo "GET / -> HTTP ${STATUS}"
+          test "${STATUS}" -eq 200
+          HEALTH=$(curl -sS -o /dev/null -w "%{http_code}" "${VITE_API_URL}/api/health")
+          echo "GET /api/health -> HTTP ${HEALTH}"
+          test "${HEALTH}" -eq 200
+          PRIV=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "${VITE_API_URL}/api/session")
+          echo "POST /api/session (unauth) -> HTTP ${PRIV}"
+          test "${PRIV}" -eq 401

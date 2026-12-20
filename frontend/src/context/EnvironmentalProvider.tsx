@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { analyze } from '../api/engine'
 import { ist, type Advisory, type DashboardResponse, type ForecastEntry } from '../api/dashboard'
@@ -21,8 +22,9 @@ export function useForecastRevision() {
 }
 
 export function RefreshForecast() {
+  const { t } = useLanguage()
   const { refresh } = useContext(Context)
-  return <button className="control border border-ocean bg-white text-ocean" onClick={refresh}>Refresh forecast</button>
+  return <button className="control border border-ocean bg-white text-ocean" onClick={refresh}>{t("Refresh forecast")}</button>
 }
 
 interface PanelProps {
@@ -38,6 +40,7 @@ export function EnvironmentalPanel(props: PanelProps) {
 }
 
 function Request({ children, historical }: PanelProps) {
+  const { t, display } = useLanguage()
   const { refresh } = useContext(Context)
   const [data, setData] = useState<DashboardResponse | null>(null)
   const [error, setError] = useState('')
@@ -51,33 +54,33 @@ function Request({ children, historical }: PanelProps) {
     return () => controller.abort()
   }, [])
 
-  const retry = <button className="primary mt-3" onClick={refresh}>Retry</button>
+  const retry = <button className="primary mt-3" onClick={refresh}>{t("Retry")}</button>
   if (error) return <div role="alert" className="panel">
-    <h2 className="text-xl font-bold text-warning">Data unavailable</h2><p>{error}</p>{retry}
+    <h2 className="text-xl font-bold text-warning">{t("Data unavailable")}</h2><p>{display(error)}</p>{display(retry)}
   </div>
-  if (!data) return <p role="status" className="panel">Loading weather, air quality and advisories…</p>
+  if (!data) return <p role="status" className="panel">{t("Loading weather, air quality and advisories…")}</p>
 
   const { meta, advisory, forecast } = data
   const period = timeline(advisory, meta.clock)
   return <>
     <p className="rounded-xl bg-navy px-5 py-3 text-base text-white">
-      <strong>Live lookup · {meta.city}</strong> · Checked {ist(meta.clock)} ·
-      {' '}{meta.freshness} &middot; Regional model estimates from{' '}
-      <a className="underline" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>. Local ground-station readings may differ.
+      <strong>{t("Live lookup ·")} {meta.city}</strong> {t("· Checked")} {display(ist(meta.clock))} ·
+      {' '}{display(meta.freshness)} {t("· Regional model estimates from")}{' '}
+      <a className="underline" href="https://open-meteo.com/en/docs/air-quality-api">CAMS via Open-Meteo</a>{t(". Local ground-station readings may differ.")}
     </p>
     {meta.freshness === 'recent' && data.weather && data.air && !!forecast?.length && advisory &&
       period !== 'Invalid timing' && period !== 'Expired' ?
       children({ ...data, forecast, advisory }) : <>
         <div role="alert" className="panel border-orange-300 text-warning">
-          <h2 className="text-xl font-bold">{meta.freshness === 'stale' ? 'Outdated observations' : 'Data unavailable'}</h2>
-          {period === 'Expired' && advisory && <p>Expired &middot; Period ended {ist(advisory.end)}.</p>}
-          {!forecast?.length && <p>No forecast dates are available.</p>}
-          {(!data.air || !data.weather) && <p>Current weather or air quality is missing.</p>}
-          {period === 'Invalid timing' && <p>Advisory timing is unavailable.</p>}
-          <p>Refresh or check local updates before planning activities.</p>
-          {retry}
+          <h2 className="text-xl font-bold">{display(meta.freshness === 'stale' ? 'Outdated observations' : 'Data unavailable')}</h2>
+          {period === 'Expired' && advisory && <p>{t("Expired · Period ended")} {display(ist(advisory.end))}.</p>}
+          {!forecast?.length && <p>{t("No forecast dates are available.")}</p>}
+          {(!data.air || !data.weather) && <p>{t("Current weather or air quality is missing.")}</p>}
+          {period === 'Invalid timing' && <p>{t("Advisory timing is unavailable.")}</p>}
+          <p>{t("Refresh or check local updates before planning activities.")}</p>
+          {display(retry)}
         </div>
-        {meta.freshness === 'stale' && historical?.(data)}
+        {display(meta.freshness === 'stale' && historical?.(data))}
       </>}
   </>
 }

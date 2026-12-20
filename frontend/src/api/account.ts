@@ -14,8 +14,12 @@ export async function account(action: 'session' | 'register' | 'login' | 'logout
     if (action === 'register' || action === 'login') {
       const { email: username, password, name } = body as { email: string; password: string; name?: string }
       if (action === 'register') {
-        await auth.signUp({ username, password, options: { userAttributes: { email: username, name } } })
-        throw new Error('Confirm your email using the code we sent.')
+        try {
+          await auth.signUp({ username, password, options: { userAttributes: { email: username, name } } })
+        } catch (error) {
+          if (!(error instanceof Error && error.name === 'UsernameExistsException')) throw error
+        }
+        throw new Error('Confirm your email if you receive a code. Already registered? Log in or reset your password.')
       }
       const result = await auth.signIn({ username, password })
       if (!result.isSignedIn) {

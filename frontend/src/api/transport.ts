@@ -22,8 +22,15 @@ export async function apiFetch(path: string, init: RequestInit) {
   const headers = new Headers(init.headers)
   if (path !== '/api/outlook') {
     const token = (await (await identity()).fetchAuthSession()).tokens?.idToken
-    if (!token) return new Response('{}', { status: 401 })
+    if (!token) {
+      window.dispatchEvent(new Event('account-expired'))
+      return new Response('{}', { status: 401 })
+    }
     headers.set('Authorization', 'Bearer ' + token.toString())
   }
-  return fetch(root + path, { ...init, headers, cache: 'no-store' })
+  const response = await fetch(root + path, { ...init, headers, cache: 'no-store' })
+  if (response.status === 401 && path !== '/api/outlook') {
+    window.dispatchEvent(new Event('account-expired'))
+  }
+  return response
 }

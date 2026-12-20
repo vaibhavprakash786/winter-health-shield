@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { useState } from 'react'
 import type { BloodPressureReading, MedicationRoutine } from '../planner/types'
 import PlannerBackup from '../components/planner/PlannerBackup'
@@ -34,6 +35,7 @@ export default function HeartHealthPage() {
 }
 
 function DailyPage({ session, profile }: Pick<ReturnType<typeof useAccount>, 'session' | 'profile'>) {
+  const { t, display, advisoryText } = useLanguage()
   const planner = useDailyPlanner(session?.email)
   const [readings, setReadings] = useState<BloodPressureReading[]>([])
   const [routine, setRoutine] = useState<{ day: string; items: MedicationRoutine[] }>({ day: planner.dateIst, items: [] })
@@ -65,50 +67,49 @@ function DailyPage({ session, profile }: Pick<ReturnType<typeof useAccount>, 'se
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/dashboard" className="control text-ocean">
           <ArrowLeft size={20} aria-hidden />
-          Back to dashboard
+          {t("Back to dashboard")}
         </Link>
         {profile && <RefreshForecast />}
       </div>
 
       {/* Header & personalized greeting */}
-      <section className="panel space-y-3" aria-label="Planner overview">
+      <section className="panel space-y-3" aria-label={t("Planner overview")}>
         <p className="eyebrow">
           <HeartPulse size={18} aria-hidden />
-          Preventive awareness &amp; daily routine
+          {t("Preventive awareness & daily routine")}
         </p>
-        <h1 className="text-3xl font-bold sm:text-4xl">My Daily Heart Health Plan</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">{t("My Daily Heart Health Plan")}</h1>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-lg">
-          <p className="font-semibold text-navy">Hello, {greetingName}</p>
+          <p className="font-semibold text-navy">{t("Hello,")} {display(greetingName)}</p>
           <p className="flex items-center gap-2 text-navy">
             <Calendar size={20} className="shrink-0 text-pine" aria-hidden />
-            <span>{formatIstDate(`${plan.dateIst}T12:00:00+05:30`)} (IST)</span>
+            <span>{display(formatIstDate(`${plan.dateIst}T12:00:00+05:30`))} (IST)</span>
           </p>
           <p className="flex items-center gap-2 text-navy">
             <MapPin size={20} className="shrink-0 text-pine" aria-hidden />
             <span>
-              {profile?.city ? `Saved location · ${profile.city}` : 'No saved location'}
+              {profile?.city ? `${t('Saved location')} · ${profile.city}` : t('No saved location')}
             </span>
           </p>
         </div>
 
         <p className="text-base text-slate-700">
-          An organized daily checklist and educational guide to help you review winter precautions.
-          This planner does not predict or diagnose heart attacks or replace your clinician’s care.
+          {t("An organized daily checklist and educational guide to help you review winter precautions. This planner does not predict or diagnose heart attacks or replace your clinician’s care.")}
         </p>
 
         {/* Quick links to existing planning tools */}
-        <nav aria-label="Quick planning tools" className="flex flex-wrap gap-2 pt-1">
+        <nav aria-label={t("Quick planning tools")} className="flex flex-wrap gap-2 pt-1">
           <Link to="/forecast" className="control bg-ice text-ocean">
             <CloudSun size={18} aria-hidden />
-            Forecast &amp; Walk Comparison
+            {t("Forecast & Walk Comparison")}
           </Link>
           <Link to="/sunlight" className="control bg-ice text-ocean">
             <Sun size={18} aria-hidden />
-            Sunlight Planner
+            {t("Sunlight Planner")}
           </Link>
           <Link to="/wardrobe" className="control bg-ice text-ocean">
             <Shirt size={18} aria-hidden />
-            Smart Winter Wardrobe
+            {t("Smart Winter Wardrobe")}
           </Link>
         </nav>
       </section>
@@ -116,82 +117,78 @@ function DailyPage({ session, profile }: Pick<ReturnType<typeof useAccount>, 'se
       {/* Immediate emergency guidance — never delayed */}
       <div
         role="region"
-        aria-label="Emergency notice"
+        aria-label={t("Emergency notice")}
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-navy"
       >
         <p className="text-base font-semibold">
-          Experiencing chest pain, sudden shortness of breath, or stroke symptoms? Seek immediate
-          emergency help—do not wait for a checklist or advisory.
+          {t("Experiencing chest pain, sudden shortness of breath, or stroke symptoms? Seek immediate emergency help—do not wait for a checklist or advisory.")}
         </p>
         <div className="flex flex-wrap gap-2">
           <a href="tel:112" className="control bg-emergency text-white">
             <Phone size={18} aria-hidden />
-            Call 112
+            {t("Call 112")}
           </a>
           <Link to="/emergency" className="control border border-red-300 bg-white text-emergency">
-            Emergency guidance
+            {t("Emergency guidance")}
           </Link>
         </div>
       </div>
 
       {/* Environmental & Advisory Summary + Integrated Tools */}
       {!session ? (
-        <section className="panel space-y-3" aria-label="Sign in notice">
-          <h2 className="text-2xl font-bold">Sign in for live local advisories</h2>
+        <section className="panel space-y-3" aria-label={t("Sign in notice")}>
+          <h2 className="text-2xl font-bold">{t("Sign in for live local advisories")}</h2>
           <p className="text-base">
-            You can use the daily checklist, nutrition guide, and preventive education below right
-            away. Sign in and save your city to view live weather, US AQI, and personalized
-            environmental advisories.
+            {t("You can use the daily checklist, nutrition guide, and preventive education below right away. Sign in and save your city to view live weather, US AQI, and personalized environmental advisories.")}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/login" className="primary">
-              Log in
+              {t("Log in")}
             </Link>
             <Link to="/register" className="control border border-ocean bg-white text-ocean">
-              Register
+              {t("Register")}
             </Link>
           </div>
         </section>
       ) : !profile ? (
-        <section className="panel space-y-3" aria-label="Profile setup notice">
-          <h2 className="text-2xl font-bold">Complete your health profile</h2>
+        <section className="panel space-y-3" aria-label={t("Profile setup notice")}>
+          <h2 className="text-2xl font-bold">{t("Complete your health profile")}</h2>
           <p className="text-base">
-            Save your city and optional health preferences to unlock live environmental advisories,
-            sunlight windows, and tailored preventive education.
+            {t("Save your city and optional health preferences to unlock live environmental advisories, sunlight windows, and tailored preventive education.")}
           </p>
           <Link to="/profile" className="primary">
-            Create health profile
+            {t("Create health profile")}
           </Link>
         </section>
       ) : (
         <EnvironmentalPanel activity={profile.activity}>
           {data => (
               <div className="space-y-5">
-                <section className="panel space-y-3" aria-label="Today's environmental summary">
-                  <h2 className="text-2xl font-bold">Today&apos;s Environmental Summary</h2>
+                <section className="panel space-y-3" aria-label={t("Today's environmental summary")}>
+                  <h2 className="text-2xl font-bold">{t("Today's Environmental Summary")}</h2>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="rounded-xl bg-ice p-4">
-                      <p className="text-sm font-bold text-ocean uppercase">Temperature</p>
+                      <p className="text-sm font-bold text-ocean uppercase">{t("Temperature")}</p>
                       <p className="mt-1 text-2xl font-bold">
-                        {data.weather?.temperatureC != null ? `${data.weather.temperatureC} °C` : 'Unavailable'}
+                        {display(data.weather?.temperatureC != null ? `${data.weather.temperatureC} °C` : 'Unavailable')}
                       </p>
                       {data.weather?.feelsLike != null && (
-                        <p className="text-base text-slate-700">Feels like {data.weather.feelsLike} °C</p>
+                        <p className="text-base text-slate-700">{t("Feels like")} {display(data.weather.feelsLike)} °C</p>
                       )}
                     </div>
                     <div className="rounded-xl bg-ice p-4">
-                      <p className="text-sm font-bold text-ocean uppercase">Air Quality</p>
+                      <p className="text-sm font-bold text-ocean uppercase">{t("Air Quality")}</p>
                       <p className="mt-1 text-2xl font-bold">
-                        {data.air ? `${data.air.scale} ${data.air.aqi}` : 'Unavailable'}
+                        {display(data.air ? `${data.air.scale} ${data.air.aqi}` : 'Unavailable')}
                       </p>
                       {data.air?.pm25 != null && (
-                        <p className="text-base text-slate-700">PM2.5 {data.air.pm25} µg/m³</p>
+                        <p className="text-base text-slate-700">PM2.5 {display(data.air.pm25)} µg/m³</p>
                       )}
                     </div>
                     <div className="rounded-xl bg-ice p-4">
-                      <p className="text-sm font-bold text-ocean uppercase">Current Advisory</p>
-                      <p className="mt-1 text-xl font-bold text-warning">{data.advisory.level}</p>
-                      <p className="text-base text-slate-700">{data.advisory.title}</p>
+                      <p className="text-sm font-bold text-ocean uppercase">{t("Current Advisory")}</p>
+                      <p className="mt-1 text-xl font-bold text-warning">{display(data.advisory.level)}</p>
+                      <p className="text-base text-slate-700">{advisoryText(data.advisory.title)}</p>
                     </div>
                   </div>
                 </section>

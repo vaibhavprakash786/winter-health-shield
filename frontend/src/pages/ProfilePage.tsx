@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import AccountControls from '../components/AccountControls'
 import { automaticAlerts, cloud } from '../api/transport'
 import { Navigate } from 'react-router-dom'
@@ -18,6 +19,7 @@ function toggleCondition(selected: Condition[], value: Condition) {
 }
 
 export default function ProfilePage() {
+  const { t, display } = useLanguage()
   const { session, profile, save } = useAccount()
   const [step, setStep] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -66,17 +68,17 @@ export default function ProfilePage() {
   return (
     <section className="panel">
       <h1 className="flex items-center gap-3 text-3xl font-bold">
-        <HeartPulse className="shrink-0 text-pine" aria-hidden />Health profile
+        <HeartPulse className="shrink-0 text-pine" aria-hidden />{t("Health profile")}
       </h1>
-      <p className="my-5 rounded-xl bg-ice p-4"><strong>{cloud ? 'Saved in AWS.' : 'Saved locally without database encryption.'}</strong>
-        The advisory engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo.</p>
+      <p className="my-5 rounded-xl bg-ice p-4"><strong>{display(cloud ? 'Saved in AWS.' : 'Saved locally without database encryption.')}</strong>
+        {t("The advisory engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo.")}</p>
       <div aria-hidden className="mb-4 flex gap-2">
         {steps.map((title, i) => (
           <span key={title} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-pine' : 'bg-blue-100'}`} />
         ))}
       </div>
       <h2 ref={heading} tabIndex={-1} className="mb-5 text-2xl font-bold" aria-live="polite">
-        <span className="eyebrow">Step {step + 1} of 3</span>{steps[step]}
+        <span className="eyebrow">{t("Step")} {display(step + 1)} {t("of 3")}</span>{display(steps[step])}
       </h2>
       <form onSubmit={advance} noValidate autoComplete="off">
         <fieldset disabled={busy} className="space-y-4">
@@ -87,13 +89,12 @@ export default function ProfilePage() {
               onChange={e => setAge(e.target.value)} />
             <Field label="City" id="city" required value={city} error={errors.city}
               onChange={e => setCity(e.target.value)} />
-            <p>City will help match local weather and air quality to your profile. No street address is needed.</p>
+            <p>{t("City will help match local weather and air quality to your profile. No street address is needed.")}</p>
           </>}
           {step === 1 && <>
-            <p>These optional details will help personalize environmental precautions.
-              They do not generate medical diagnoses.</p>
+            <p>{t("These optional details will help personalize environmental precautions. They do not generate medical diagnoses.")}</p>
             <fieldset>
-              <legend className="mb-2 font-semibold">Select any that apply (optional)</legend>
+              <legend className="mb-2 font-semibold">{t("Select any that apply (optional)")}</legend>
               {conditions.map(item => (
                 <Choice key={item} id={'condition-' + conditions.indexOf(item)} label={item}
                   checked={selected.includes(item)} onChange={() => setSelected(toggleCondition(selected, item))} />
@@ -101,14 +102,14 @@ export default function ProfilePage() {
             </fieldset>
           </>}
           {step === 2 && <>
-            <label className="block font-semibold">Preferred outdoor activity time
+            <label className="block font-semibold">{t("Preferred outdoor activity time")}
               <select className="entry mt-1" value={activity} onChange={e => setActivity(e.target.value)}>
-                {['No preference', 'Morning', 'Afternoon', 'Evening'].map(time => <option key={time}>{time}</option>)}
+                {['No preference', 'Morning', 'Afternoon', 'Evening'].map(time => <option key={time} value={time}>{display(time)}</option>)}
               </select>
             </label>
             <div className="space-y-3 rounded-xl border border-blue-200 p-4">
-              <h3 className="flex items-center gap-2 font-bold"><Users aria-hidden /> Family notifications</h3>
-              <p>Review a draft in Family care and send it from your email app.</p>
+              <h3 className="flex items-center gap-2 font-bold"><Users aria-hidden /> {t("Family notifications")}</h3>
+              <p>{t("Review a draft in Family care and send it from your email app.")}</p>
               <Choice id="family" label="Enable family notifications" checked={enabled}
                 onChange={e => { setEnabled(e.target.checked); setConsent(false); setContact('') }} />
               {enabled && <>
@@ -119,25 +120,25 @@ export default function ProfilePage() {
               </>}
             </div>
             <div className="rounded-xl bg-ice p-4 wrap-anywhere">
-              <h3 className="mb-2 font-bold text-pine">Review your profile</h3>
-              <p>{name} · Age {age} · {displayCity(city)}</p>
-              <p>Health information — {selected.join(', ') || 'Left blank'}</p>
-              <p>Outdoor time — {activity}</p>
-              <p>Family alerts — {enabled ? contact.trim() || 'Requested without email' : 'Off'}</p>
+              <h3 className="mb-2 font-bold text-pine">{t("Review your profile")}</h3>
+              <p>{name} {t("· Age")} {display(age)} · {displayCity(city)}</p>
+              <p>{t("Health information —")} {display(selected.map(value => display(value)).join(', ') || 'Left blank')}</p>
+              <p>{t("Outdoor time —")} {display(activity)}</p>
+              <p>{t("Family alerts —")} {enabled ? contact.trim() || t('Requested without email') : t('Off')}</p>
             </div>
           </>}
           <div className="flex flex-wrap justify-end gap-3 pt-3">
             {step > 0 && <button className="control mr-auto border border-ocean text-ocean" type="button"
-              onClick={() => move(step - 1)}>Back</button>}
+              onClick={() => move(step - 1)}>{t("Back")}</button>}
             <button className="primary" type="submit">
-              {step < 2 ? <>Continue <ArrowRight aria-hidden /></> :
-                <>{busy ? 'Saving…' : 'Confirm and save'} <Check aria-hidden /></>}
+              {step < 2 ? <>{t("Continue")} <ArrowRight aria-hidden /></> :
+                <>{display(busy ? 'Saving…' : 'Confirm and save')} <Check aria-hidden /></>}
             </button>
           </div>
         </fieldset>
       </form>
       {cloud && <AccountControls email={session.email} />}
-      {errors.form && <p role="alert" className="error">{errors.form}</p>}
+      {errors.form && <p role="alert" className="error">{display(errors.form)}</p>}
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { displayLocale } from '../language'
 import type { Conditions } from './conditions'
 import type { HealthProfile } from './profile'
 import { sampleParticles, fixtures, forecastDates, observation, oldObservation, scenarioTime, tips, dailyWeather, hoursIST,
@@ -82,7 +83,7 @@ export function displayCity(city: string) {
 
 export function ist(timestamp: string) {
   if (!timestamp || !Number.isFinite(Date.parse(timestamp))) return 'unavailable'
-  return new Date(timestamp).toLocaleString('en-IN', {
+  return new Date(timestamp).toLocaleString(displayLocale(), {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
   }) + ' IST'
 }

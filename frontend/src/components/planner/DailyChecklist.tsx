@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -46,6 +47,7 @@ export default function DailyChecklist({
   onRemoveCustom,
   onResetToday,
 }: DailyChecklistProps) {
+  const { t, display } = useLanguage()
   const [view, setView] = useState<FilterView>('all')
   const [showDisabled, setShowDisabled] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -83,10 +85,10 @@ export default function DailyChecklist({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="checklist-heading" className="text-2xl font-bold">
-            Daily Preventive Checklist
+            {t("Daily Preventive Checklist")}
           </h2>
           <p className="text-base text-slate-700">
-            Check off items at your own pace, adjust timings in IST, or add custom reminders.
+            {t("Check off items at your own pace, adjust timings in IST, or add custom reminders.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -102,7 +104,7 @@ export default function DailyChecklist({
                   : 'border-blue-200 bg-white text-navy hover:bg-ice'
               }`}
             >
-              {tab}
+              {display(tab)}
             </button>
           ))}
         </div>
@@ -110,9 +112,9 @@ export default function DailyChecklist({
 
       {enabledActivities.length === 0 && (
         <div className="rounded-xl border border-blue-200 bg-ice p-5" role="status">
-          <p className="font-semibold">Your active daily routine is currently empty.</p>
+          <p className="font-semibold">{t("Your active daily routine is currently empty.")}</p>
           <p className="mt-1 text-base">
-            Add a custom activity below or re-enable optional activities to build your plan.
+            {t("Add a custom activity below or re-enable optional activities to build your plan.")}
           </p>
         </div>
       )}
@@ -123,7 +125,7 @@ export default function DailyChecklist({
         return (
           <div key={period} className="space-y-3">
             <h3 className="border-b border-blue-100 pb-2 text-xl font-bold text-ocean">
-              {period} routine
+              {display(period)} {t("routine")}
             </h3>
             <ul className="space-y-3">
               {items.map(item => {
@@ -143,7 +145,7 @@ export default function DailyChecklist({
                           type="button"
                           role="checkbox"
                           aria-checked={done}
-                          aria-label={`${done ? 'Undo' : 'Mark completed'}: ${item.title}`}
+                          aria-label={display(`${display(done ? 'Undo' : 'Mark completed')}: ${item.custom ? item.title : display(item.title)}`)}
                           onClick={() => onToggleComplete(item.id)}
                           className={`mt-0.5 inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border-2 ${
                             done
@@ -156,38 +158,38 @@ export default function DailyChecklist({
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-lg font-bold ${done ? 'line-through text-slate-600' : 'text-navy'}`}>
-                              {item.title}
+                              {item.custom ? item.title : display(item.title)}
                             </span>
                             {done && (
                               <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-sm font-bold text-pine">
-                                Completed
+                                {t("Completed")}
                               </span>
                             )}
                             {item.custom && (
                               <span className="rounded-full bg-ice px-2.5 py-0.5 text-sm font-bold text-ocean">
-                                Custom
+                                {t("Custom")}
                               </span>
                             )}
                           </div>
                           {item.description && (
-                            <p className="mt-1 text-base text-slate-700">{item.description}</p>
+                            <p className="mt-1 text-base text-slate-700">{item.custom ? item.description : display(item.description)}</p>
                           )}
                           <div className="mt-2 flex flex-wrap items-center gap-3 text-base">
                             <label className="inline-flex items-center gap-2 font-semibold text-navy">
                               <Clock size={18} className="text-pine" aria-hidden />
-                              <span className="sr-only">Time for {item.title}</span>
+                              <span className="sr-only">{t("Time for")} {item.custom ? item.title : display(item.title)}</span>
                               <input
                                 type="time"
-                                aria-label={`Time for ${item.title}`}
+                                aria-label={display(`${t('Time for')} ${item.custom ? item.title : display(item.title)}`)}
                                 value={item.time}
                                 onChange={e => onChangeTime(item.id, e.target.value)}
                                 className="rounded-lg border border-slate-400 bg-white px-2.5 py-1.5 text-base font-semibold text-navy"
                               />
-                              <span className="text-sm text-slate-600">({formatTime12h(item.time)})</span>
+                              <span className="text-sm text-slate-600">({display(formatTime12h(item.time))})</span>
                             </label>
                             {item.linkTo && item.linkLabel && (
                               <Link className="font-bold text-ocean underline" to={item.linkTo}>
-                                {item.linkLabel}
+                                {display(item.linkLabel)}
                               </Link>
                             )}
                           </div>
@@ -200,10 +202,10 @@ export default function DailyChecklist({
                             type="button"
                             onClick={() => onToggleEnabled(item.id)}
                             className="control border border-slate-300 bg-white text-base text-navy hover:bg-ice"
-                            aria-label={`Disable ${item.title}`}
+                            aria-label={display(`${t('Disable')} ${item.custom ? item.title : display(item.title)}`)}
                           >
                             <EyeOff size={18} aria-hidden />
-                            Hide
+                            {t("Hide")}
                           </button>
                         )}
                         {item.custom && (
@@ -211,10 +213,10 @@ export default function DailyChecklist({
                             type="button"
                             onClick={() => onRemoveCustom(item.id)}
                             className="control border border-red-200 bg-white text-base text-emergency hover:bg-red-50"
-                            aria-label={`Remove ${item.title}`}
+                            aria-label={display(`${t('Remove')} ${item.custom ? item.title : display(item.title)}`)}
                           >
                             <Trash2 size={18} aria-hidden />
-                            Remove
+                            {t("Remove")}
                           </button>
                         )}
                       </div>
@@ -229,7 +231,7 @@ export default function DailyChecklist({
 
       {enabledActivities.length > 0 && visibleActivities.length === 0 && (
         <p className="rounded-xl bg-ice p-4 text-base font-medium">
-          No activities match the "{view}" filter right now.
+          {t("No activities match the \"")}{display(view)}{t("\" filter right now.")}
         </p>
       )}
 
@@ -243,7 +245,7 @@ export default function DailyChecklist({
             aria-expanded={showDisabled}
           >
             <Eye size={18} aria-hidden />
-            {showDisabled ? 'Hide' : 'Show'} hidden optional activities ({disabledActivities.length})
+            {display(showDisabled ? 'Hide' : 'Show')} {t("hidden optional activities (")}{display(disabledActivities.length)})
           </button>
           {showDisabled && (
             <ul className="mt-3 space-y-2">
@@ -253,14 +255,14 @@ export default function DailyChecklist({
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-slate-50 p-3"
                 >
                   <span className="font-semibold text-slate-700">
-                    {item.period} · {item.title}
+                    {display(item.period)} · {item.custom ? item.title : display(item.title)}
                   </span>
                   <button
                     type="button"
                     onClick={() => onToggleEnabled(item.id)}
                     className="control bg-white text-ocean underline"
                   >
-                    Enable activity
+                    {t("Enable activity")}
                   </button>
                 </li>
               ))}
@@ -277,21 +279,21 @@ export default function DailyChecklist({
       >
         <h3 id="add-custom-heading" className="flex items-center gap-2 text-xl font-bold">
           <Plus size={22} className="text-pine" aria-hidden />
-          Add a custom routine activity
+          {t("Add a custom routine activity")}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block sm:col-span-2">
-            <span className="font-semibold">Activity name</span>
+            <span className="font-semibold">{t("Activity name")}</span>
             <input
               type="text"
               className="entry mt-1"
-              placeholder="e.g. Warm herbal tea or gentle stretching"
+              placeholder={t("e.g. Warm herbal tea or gentle stretching")}
               value={newTitle}
               onChange={e => setNewTitle(e.target.value)}
             />
           </label>
           <label className="block">
-            <span className="font-semibold">Time of day</span>
+            <span className="font-semibold">{t("Time of day")}</span>
             <select
               className="entry mt-1"
               value={newPeriod}
@@ -299,13 +301,13 @@ export default function DailyChecklist({
             >
               {PERIOD_ORDER.map(p => (
                 <option key={p} value={p}>
-                  {p}
+                  {display(p)}
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="font-semibold">Time (IST)</span>
+            <span className="font-semibold">{t("Time (IST)")}</span>
             <input
               type="time"
               className="entry mt-1"
@@ -315,23 +317,23 @@ export default function DailyChecklist({
           </label>
         </div>
         <label className="block">
-          <span className="font-semibold">Optional note</span>
+          <span className="font-semibold">{t("Optional note")}</span>
           <input
             type="text"
             className="entry mt-1"
-            placeholder="Optional reminder note"
+            placeholder={t("Optional reminder note")}
             value={newDesc}
             onChange={e => setNewDesc(e.target.value)}
           />
         </label>
         {formError && (
           <p className="error" role="alert">
-            {formError}
+            {display(formError)}
           </p>
         )}
         <button type="submit" className="primary">
           <Plus size={20} aria-hidden />
-          Add to today&apos;s plan
+          {t("Add to today's plan")}
         </button>
       </form>
 
@@ -344,12 +346,12 @@ export default function DailyChecklist({
             className="control border border-slate-300 bg-white text-navy hover:bg-ice"
           >
             <RotateCcw size={18} aria-hidden />
-            Reset today&apos;s checkmarks
+            {t("Reset today's checkmarks")}
           </button>
         ) : (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-orange-300 bg-orange-50 p-3">
             <span className="font-semibold text-warning">
-              Clear all completed checkmarks for today?
+              {t("Clear all completed checkmarks for today?")}
             </span>
             <button
               type="button"
@@ -359,14 +361,14 @@ export default function DailyChecklist({
               }}
               className="control bg-warning text-white"
             >
-              Confirm reset
+              {t("Confirm reset")}
             </button>
             <button
               type="button"
               onClick={() => setConfirmReset(false)}
               className="control border border-slate-400 bg-white text-navy"
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         )}

@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Set preferences before the first stylesheet or React renders.
+      (() => {
+        const root = document.documentElement
+        try {
+          const { theme, large, reduce } = JSON.parse(localStorage.getItem('whs.display') || '{}')
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme
+          if (large === true) root.dataset.large = 'true'
+          if (reduce === true) root.dataset.reduce = 'true'
+        } catch { /* Storage can be unavailable or malformed. */ }
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/shield.svg" />
     <title>Winter Heart Shield</title>

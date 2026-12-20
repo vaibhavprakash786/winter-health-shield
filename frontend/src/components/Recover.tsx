@@ -1,14 +1,16 @@
+import { useLanguage } from '../language'
 import { useState } from 'react'
 import { identity } from '../api/transport'
 import { Field, useSubmission } from './Fields'
 
 export default function Recover() {
+  const { t, display } = useLanguage()
   const [email, sent] = useState('')
   const [done, finish] = useState(false)
   const { submit, busy, errors } = useSubmission()
   return <details className="mt-4">
-    <summary className="cursor-pointer py-2 font-bold text-ocean">Forgot your password?</summary>
-    {done ? <p role="status">Password updated. Sign in above.</p> :
+    <summary className="cursor-pointer py-2 font-bold text-ocean">{t("Forgot your password?")}</summary>
+    {done ? <p role="status">{t("Password updated. Sign in above.")}</p> :
       <form className="space-y-3" onSubmit={e => {
         e.preventDefault()
         const fields = new FormData(e.currentTarget)
@@ -29,8 +31,8 @@ export default function Recover() {
           <Field label="Recovery code" id="pin" name="pin" required />
           <Field label="New password" id="replacement" name="replacement" minLength={12} type="password" required />
         </>}
-        {errors.form && <p role="alert" className="error">{errors.form}</p>}
-        <button className="primary" disabled={busy}>{email ? 'Update password' : 'Send recovery code'}</button>
+        {errors.form && <p role="alert" className="error">{display(errors.form)}</p>}
+        <button className="primary" disabled={busy}>{display(email ? 'Update password' : 'Send recovery code')}</button>
       </form>}
   </details>
 }
