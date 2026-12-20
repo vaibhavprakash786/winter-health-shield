@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import { useEffect, useState } from 'react'
 import { mockConditions, type ConditionsState, type ConditionsSource } from './api/conditions'
 
@@ -5,6 +6,7 @@ import { mockConditions, type ConditionsState, type ConditionsSource } from './a
 const freshnessMs = 60 * 60 * 1000
 
 export function ConditionsPreview({ source = mockConditions }: { source?: ConditionsSource }) {
+  const { t, display } = useLanguage()
   const [state, setState] = useState<ConditionsState>({ status: 'loading' })
 
   useEffect(() => {
@@ -28,16 +30,16 @@ export function ConditionsPreview({ source = mockConditions }: { source?: Condit
 
   return (
     <section className="panel mt-5" aria-live="polite">
-      <h2 className="font-bold text-pine">Simulated data · For testing only</h2>
-      {state.status === 'loading' && <p>Loading sample…</p>}
-      {state.status === 'error' && <p className="text-warning">Conditions unavailable.</p>}
-      {state.status === 'stale' && <p className="text-warning">Outdated sample</p>}
+      <h2 className="font-bold text-pine">{t("Simulated data · For testing only")}</h2>
+      {state.status === 'loading' && <p>{t("Loading sample…")}</p>}
+      {state.status === 'error' && <p className="text-warning">{t("Conditions unavailable.")}</p>}
+      {state.status === 'stale' && <p className="text-warning">{t("Outdated sample")}</p>}
       {'data' in state && <>
-        <p>{state.data.temperatureC} °C · {state.data.scale} {state.data.aqi}</p>
+        <p>{display(state.data.temperatureC)} °C · {display(state.data.scale)} {display(state.data.aqi)}</p>
         <time dateTime={state.data.observedAt}>
-          {new Date(state.data.observedAt).toLocaleString('en-IN', {
+          {display(new Date(state.data.observedAt).toLocaleString('en-IN', {
             timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
-          })} IST
+          }))} IST
         </time>
       </>}
     </section>

@@ -1,0 +1,167 @@
+/* Paired colours follow the OS unless the reader explicitly chooses a scheme. */
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f7f9fc, #0b1220);
+  --surface: light-dark(#fff, #172334);
+  --ink: light-dark(#16324f, #e5edf5);
+  --secondary: light-dark(#435972, #bdcde1);
+  --line: light-dark(#d4e3ee, #39516a);
+  --link: light-dark(#125593, #91ceff);
+  --teal: light-dark(#0b6c63, #5eead4);
+  --action: light-dark(#0b6c63, #116861);
+  --caution: light-dark(#92400e, #ffca69);
+  --danger: light-dark(#af182d, #ff91a1);
+  --focus: light-dark(#00589f, #8beaff);
+  --focus-ring: 3px solid var(--focus);
+  --sky-shade: light-dark(transparent, rgb(6 23 43 / 83%));
+  --chart-low: var(--link);
+  --chart-high: var(--teal);
+  --chart-area: light-dark(#b5dcff, #275783);
+  --chart-grid: var(--line);
+  --chart-window: light-dark(#ffedd5, #543712);
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+  --body-size: 1.125rem;
+  --space-small: .5rem;
+  --space-medium: 1rem;
+  --space-large: 1.5rem;
+  --control-radius: .875rem;
+  --panel-radius: 1.25rem;
+  --elevation: 0 3px 14px rgb(11 33 58 / 6%);
+  --motion-fast: 140ms;
+  --motion-panel: 200ms;
+  --color-slate-50: var(--canvas);
+  --color-slate-200: var(--line);
+  --color-slate-300: light-dark(#bdcbdb, #58718c);
+  --color-slate-500: light-dark(#64748b, #899cb7);
+  --color-slate-600: var(--secondary);
+  --color-slate-700: var(--secondary);
+  --color-slate-800: var(--ink);
+  --color-blue-200: var(--line);
+  --color-sky-50: light-dark(#eff8ff, #192f44);
+  --color-sky-100: light-dark(#e0f2fe, #19344f);
+  --color-teal-50: light-dark(#effbf9, #123739);
+  --color-teal-100: light-dark(#ccfbf1, #174440);
+  --color-amber-50: light-dark(#fffbeb, #362c21);
+  --color-amber-700: var(--caution);
+  --color-orange-50: light-dark(#fff7ed, #382918);
+  --color-orange-100: light-dark(#ffedd5, #48351d);
+  --color-red-50: light-dark(#fff1f2, #411e2c);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-large="true"] { font-size: 118.75%; }
+html:has(dialog[open]) { overflow: hidden; }
+
+@layer components {
+  .display-trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    color: var(--link);
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+  }
+  .display-panel {
+    overflow-wrap: anywhere;
+    width: min(26rem, 94vw);
+    max-height: 90dvh;
+    margin: auto;
+    padding: clamp(.875rem, 4vw, var(--space-large));
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    box-shadow: 0 18px 72px #071c3945;
+  }
+  .display-panel::backdrop { background: rgb(4 19 36 / 62%); }
+  .theme-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr));
+    gap: var(--space-small);
+  }
+  .theme-options label, .preference-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-small);
+    cursor: pointer;
+    padding-block: var(--space-medium);
+    font-weight: 600;
+  }
+  .theme-options label {
+    position: relative;
+    flex-direction: column;
+    text-align: center;
+    font-size: 1rem;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+  }
+  .choice-check { position: absolute; right: .25rem; top: .25rem; }
+  .theme-options label:has(:checked) { color: white; background: var(--action); }
+  .theme-options label:has(:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+  .preference-row { border-bottom: 1px solid var(--line); }
+  .preference-row svg { color: var(--teal); flex-shrink: 0; }
+  .preference-row input { width: 1.5rem; height: 1.5rem; margin-left: auto; accent-color: var(--teal); }
+  @media (width < 23rem) {
+    .theme-options { grid-template-columns: 1fr; }
+    .theme-options label { flex-direction: row; padding: .625rem 1.5rem .625rem .625rem; }
+  }
+}
+
+/* Keep the inverse sections independent of the reading palette. */
+.from-navy { --tw-gradient-from: #102e4b; }
+.to-ocean { --tw-gradient-to: #125593; }
+.from-white { --tw-gradient-from: var(--surface); }
+.via-white { --tw-gradient-via: var(--surface); }
+.display-trigger:hover { border-color: var(--link); }
+.winter aside { border-color: var(--line); }
+@media (width >= 64rem) {
+  header > .wrap { width: 95%; max-width: 90rem; }
+  #public-menu { gap: clamp(.75rem, 1.25vw, 1.5rem); }
+  #public-menu > a { margin-left: 0; }
+}
+@media (64rem <= width < 83rem) {
+  #public-menu { order: 1; width: 100%; justify-content: center; }
+}
+@media (width >= 64rem) {
+  [data-large="true"] #public-menu { order: 1; width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce="true"]) :is(.primary, .display-trigger, .theme-options label, .nav-item) {
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+html[data-reduce="true"] *, html[data-reduce="true"] *::before, html[data-reduce="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Keep a readable light palette in browsers without paired CSS colours. */
+@supports not (color: light-dark(black, white)) {
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --canvas: #f7f9fc;
+    --surface: white;
+    --ink: #16324f;
+    --secondary: #435972;
+    --line: #d4e3ee;
+    --link: #125593;
+    --teal: #0b6c63;
+    --action: var(--teal);
+    --caution: #92400e;
+    --danger: #af182d;
+    --focus: #00589f;
+    --sky-shade: transparent;
+    --chart-area: #b5dcff;
+    --chart-window: #ffedd5;
+    --color-slate-500: #64748b;
+  }
+}

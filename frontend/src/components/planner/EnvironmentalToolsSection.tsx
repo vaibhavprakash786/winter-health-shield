@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { Camera, ChevronRight, Footprints, Plus, Shirt, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Advisory, DashboardResponse, ForecastEntry } from '../../api/dashboard'
@@ -27,6 +28,7 @@ export default function EnvironmentalToolsSection({
   onAddWalkActivity,
   hasWalkActivity,
 }: EnvironmentalToolsSectionProps) {
+  const { t, display, advisoryText } = useLanguage()
   // 1. Smart Sunlight Planner integration
   const sunlightPlan = fromDashboard(data)
   const sunlightOpp = opportunity(sunlightPlan)
@@ -56,7 +58,7 @@ export default function EnvironmentalToolsSection({
   return (
     <section className="space-y-4" aria-labelledby="env-tools-heading">
       <h2 id="env-tools-heading" className="text-2xl font-bold">
-        Integrated Planning Tools
+        {t("Integrated Planning Tools")}
       </h2>
       <div className="grid gap-5 lg:grid-cols-3">
         {/* Smart Sunlight Planner */}
@@ -64,30 +66,29 @@ export default function EnvironmentalToolsSection({
           <div className="space-y-2">
             <h3 className="flex items-center gap-2 text-xl font-bold">
               <Sun className="shrink-0 text-amber-700" aria-hidden />
-              Smart Sunlight Planner
+              {t("Smart Sunlight Planner")}
             </h3>
             {sunlightOpp.hour ? (
               <>
-                <p className="font-bold text-pine">{range(sunlightOpp.hour)}</p>
+                <p className="font-bold text-pine">{display(range(sunlightOpp.hour))}</p>
                 <p className="text-base">
-                  {sunlightOpp.hour.temperatureC} °C · US AQI {sunlightOpp.hour.usAqi} ·{' '}
-                  {sunlightOpp.hour.sunshineMinutes} min sunshine
+                  {display(sunlightOpp.hour.temperatureC)} °C · US AQI {display(sunlightOpp.hour.usAqi)} ·{' '}
+                  {display(sunlightOpp.hour.sunshineMinutes)} {t("min sunshine")}
                 </p>
-                <p className="text-sm text-slate-700">{sunlightOpp.message}</p>
+                <p className="text-sm text-slate-700">{advisoryText(sunlightOpp.message)}</p>
               </>
             ) : (
               <>
-                <p className="text-base font-semibold text-warning">{sunlightOpp.message}</p>
+                <p className="text-base font-semibold text-warning">{advisoryText(sunlightOpp.message)}</p>
                 <p className="text-sm text-slate-700">
-                  Live daylight recommendations depend on hourly sunshine and UV coverage from the
-                  intelligence service.
+                  {t("Live daylight recommendations depend on hourly sunshine and UV coverage from the intelligence service.")}
                 </p>
               </>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/sunlight" className="control bg-ice text-ocean">
-              Open Sunlight Planner
+              {t("Open Sunlight Planner")}
               <ChevronRight size={18} aria-hidden />
             </Link>
             {!hasSunlightActivity && (
@@ -97,7 +98,7 @@ export default function EnvironmentalToolsSection({
                 className="control border border-ocean bg-white text-ocean"
               >
                 <Plus size={18} aria-hidden />
-                Add to routine
+                {t("Add to routine")}
               </button>
             )}
           </div>
@@ -108,35 +109,34 @@ export default function EnvironmentalToolsSection({
           <div className="space-y-2">
             <h3 className="flex items-center gap-2 text-xl font-bold">
               <Footprints className="shrink-0 text-pine" aria-hidden />
-              Walk Timing Comparison
+              {t("Walk Timing Comparison")}
             </h3>
             {data.weather && data.air && (
               <p className="text-base">
-                Current: {data.weather.temperatureC} °C · {data.air.scale} {data.air.aqi}
-                {data.air.pm25 != null ? ` · PM2.5 ${data.air.pm25} µg/m³` : ''}
+                {t("Current:")} {display(data.weather.temperatureC)} °C · {display(data.air.scale)} {display(data.air.aqi)}
+                {display(data.air.pm25 != null ? ` · PM2.5 ${data.air.pm25} µg/m³` : '')}
               </p>
             )}
             {walkSearch?.match ? (
               <p className="text-base font-semibold text-pine">
-                Suggested later start: {timeFmt.format(new Date(walkSearch.match.at))} IST (
-                {walkSearch.match.temperatureC} °C
-                {hasParticles(walkSearch.match) ? `, PM2.5 ${walkSearch.match.pm25} µg/m³` : ''})
+                {t("Suggested later start:")} {display(timeFmt.format(new Date(walkSearch.match.at)))} IST (
+                {display(walkSearch.match.temperatureC)} °C
+                {display(hasParticles(walkSearch.match) ? `, PM2.5 ${walkSearch.match.pm25} µg/m³` : '')})
               </p>
             ) : (
               <p className="text-base text-slate-700">
-                {walkSearch?.reason ?? 'Compare upcoming walk times in Forecast and advisories.'}
+                {display(walkSearch?.reason ?? 'Compare upcoming walk times in Forecast and advisories.')}
               </p>
             )}
             {outdoorUnfavourable && (
               <p className="rounded-xl bg-orange-50 p-3 text-sm font-semibold text-warning">
-                Outdoor conditions overlap an advisory period. Consider gentle indoor movement if
-                consistent with your clinician’s recommendations.
+                {t("Outdoor conditions overlap an advisory period. Consider gentle indoor movement if consistent with your clinician’s recommendations.")}
               </p>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/forecast" className="control bg-ice text-ocean">
-              Compare walk times
+              {t("Compare walk times")}
               <ChevronRight size={18} aria-hidden />
             </Link>
             {!hasWalkActivity && (
@@ -146,7 +146,7 @@ export default function EnvironmentalToolsSection({
                 className="control border border-ocean bg-white text-ocean"
               >
                 <Plus size={18} aria-hidden />
-                Add to routine
+                {t("Add to routine")}
               </button>
             )}
           </div>
@@ -157,33 +157,33 @@ export default function EnvironmentalToolsSection({
           <div className="space-y-2">
             <h3 className="flex items-center gap-2 text-xl font-bold">
               <Shirt className="shrink-0 text-pine" aria-hidden />
-              Smart Winter Wardrobe
+              {t("Smart Winter Wardrobe")}
             </h3>
             <p className="text-base font-semibold">
-              {wardrobeCond.temperatureC != null ? `${wardrobeCond.temperatureC} °C` : 'Temp unavailable'}
-              {wardrobeCond.feelsLike != null ? ` · Feels like ${wardrobeCond.feelsLike} °C` : ''}
+              {display(wardrobeCond.temperatureC != null ? `${wardrobeCond.temperatureC} °C` : 'Temp unavailable')}
+              {display(wardrobeCond.feelsLike != null ? ` ${t('· Feels like')} ${wardrobeCond.feelsLike} °C` : '')}
             </p>
             {suggestedLayers.length > 0 ? (
               <p className="text-base text-slate-700">
-                Suggested layers: {suggestedLayers.join(' · ')}
+                {t("Suggested layers:")} {display(suggestedLayers.map(value => display(value)).join(' · '))}
               </p>
             ) : (
               <p className="text-base text-slate-700">
-                {wardrobeAdvice.reasons[0] ?? 'Open the wardrobe planner for layer guidance.'}
+                {display(wardrobeAdvice.reasons[0] ?? 'Open the wardrobe planner for layer guidance.')}
               </p>
             )}
             <p className="text-sm text-slate-600">
-              Clothing supports comfort and warmth; it cannot guarantee medical safety.
+              {t("Clothing supports comfort and warmth; it cannot guarantee medical safety.")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/wardrobe" className="control bg-pine text-white">
-              Open Smart Winter Wardrobe
+              {t("Open Smart Winter Wardrobe")}
               <ChevronRight size={18} aria-hidden />
             </Link>
             <Link to="/wardrobe#scanner" className="control border border-pine bg-white text-pine">
               <Camera size={18} aria-hidden />
-              Scan Outfit
+              {t("Scan Outfit")}
             </Link>
           </div>
         </article>

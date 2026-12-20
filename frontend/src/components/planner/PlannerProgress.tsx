@@ -1,8 +1,10 @@
+import { useLanguage } from '../../language'
 import { CheckCircle2, Clock, ListChecks } from 'lucide-react'
 import { formatTime12h } from '../../planner/ist'
 import type { PlanProgress } from '../../planner/types'
 
 export default function PlannerProgress({ progress }: { progress: PlanProgress }) {
+  const { t, display } = useLanguage()
   const { totalEnabled, completedCount, remainingCount, percent, nextUpcoming } = progress
 
   return (
@@ -10,18 +12,18 @@ export default function PlannerProgress({ progress }: { progress: PlanProgress }
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="planner-progress-heading" className="flex items-center gap-2 text-2xl font-bold">
           <ListChecks className="shrink-0 text-pine" aria-hidden />
-          Daily Routine Progress
+          {t("Daily Routine Progress")}
         </h2>
         <span className="rounded-full bg-ice px-4 py-1.5 text-base font-bold text-ocean">
-          {totalEnabled === 0
+          {display(totalEnabled === 0
             ? 'No activities enabled'
-            : `${completedCount} of ${totalEnabled} activities completed — ${percent}%`}
+            : `${completedCount} ${t('of')} ${totalEnabled} ${t('activities completed')} — ${percent}%`)}
         </span>
       </div>
 
       <div
         role="progressbar"
-        aria-label="Daily routine completion"
+        aria-label={t("Daily routine completion")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
@@ -35,34 +37,33 @@ export default function PlannerProgress({ progress }: { progress: PlanProgress }
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-ice p-4">
-          <p className="text-base font-semibold text-ocean">Completed</p>
+          <p className="text-base font-semibold text-ocean">{t("Completed")}</p>
           <p className="mt-1 flex items-center gap-2 text-2xl font-bold text-pine">
             <CheckCircle2 size={22} aria-hidden />
-            {completedCount}
+            {display(completedCount)}
           </p>
         </div>
         <div className="rounded-xl bg-ice p-4">
-          <p className="text-base font-semibold text-ocean">Remaining</p>
-          <p className="mt-1 text-2xl font-bold text-navy">{remainingCount}</p>
+          <p className="text-base font-semibold text-ocean">{t("Remaining")}</p>
+          <p className="mt-1 text-2xl font-bold text-navy">{display(remainingCount)}</p>
         </div>
         <div className="rounded-xl bg-ice p-4">
-          <p className="text-base font-semibold text-ocean">Next upcoming</p>
+          <p className="text-base font-semibold text-ocean">{t("Next upcoming")}</p>
           <p className="mt-1 flex items-start gap-2 text-base font-bold text-navy">
             <Clock size={20} className="mt-1 shrink-0 text-pine" aria-hidden />
             <span>
-              {nextUpcoming
-                ? `${nextUpcoming.title} (${formatTime12h(nextUpcoming.time)})`
+              {display(nextUpcoming
+                ? `${nextUpcoming.custom ? nextUpcoming.title : display(nextUpcoming.title)} (${formatTime12h(nextUpcoming.time)})`
                 : totalEnabled === 0
                   ? 'Enable an activity below to build your checklist.'
-                  : 'All enabled activities completed for today.'}
+                  : 'All enabled activities completed for today.')}
             </span>
           </p>
         </div>
       </div>
 
       <p className="text-base text-slate-700">
-        This percentage tracks your daily routine completion only. It is not a medical score or risk
-        prediction, and skipped activities are never penalized.
+        {t("This percentage tracks your daily routine completion only. It is not a medical score or risk prediction, and skipped activities are never penalized.")}
       </p>
     </section>
   )

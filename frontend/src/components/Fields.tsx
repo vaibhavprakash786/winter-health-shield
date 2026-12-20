@@ -1,37 +1,40 @@
+import { useLanguage } from '../language'
 import { useEffect, useState, type ComponentProps } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
 type Props = ComponentProps<'input'> & { id: string; label: string; error?: string }
 
 export function Field({ id, label, error, type = 'text', ...props }: Props) {
+  const { display } = useLanguage()
   const [visible, setVisible] = useState(false)
   const secret = type === 'password'
   return (
     <div>
-      <label className="font-semibold" htmlFor={id}>{label}</label>
+      <label className="font-semibold" htmlFor={id}>{display(label)}</label>
       <div className="relative mt-1">
         <input {...props} id={id} type={secret && visible ? 'text' : type}
           className={secret ? 'entry pr-14' : 'entry'} aria-invalid={!!error}
           aria-describedby={error ? id + '-error' : undefined} />
         {secret && <button type="button" className="absolute top-0 right-0 grid size-13 place-items-center text-ocean"
-          aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
+          aria-label={display((visible ? 'Hide ' : 'Show ') + label.toLowerCase())}
           onClick={() => setVisible(!visible)}>
           {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
         </button>}
       </div>
-      {error && <p className="error" id={id + '-error'}>{error}</p>}
+      {error && <p className="error" id={id + '-error'}>{display(error)}</p>}
     </div>
   )
 }
 
 export function Choice({ label, id, error, ...props }: Props) {
+  const { display } = useLanguage()
   return <div>
     <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2">
       <input {...props} id={id} type="checkbox" className="mt-1 size-6 shrink-0 accent-ocean"
         aria-invalid={!!error} aria-describedby={error ? id + '-error' : undefined} />
-      {label}
+      {display(label)}
     </label>
-    {error && <p className="error" id={id + '-error'}>{error}</p>}
+    {error && <p className="error" id={id + '-error'}>{display(error)}</p>}
   </div>
 }
 

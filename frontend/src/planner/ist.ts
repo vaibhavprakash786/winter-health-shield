@@ -1,3 +1,5 @@
+import { displayLocale } from '../language'
+
 const IST_ZONE = 'Asia/Kolkata'
 const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -33,7 +35,7 @@ export function istDateKey(clock?: string | Date): string {
  */
 export function formatIstDate(clock?: string | Date): string {
   const date = toDate(clock)
-  return date.toLocaleDateString('en-IN', {
+  return date.toLocaleDateString(displayLocale(), {
     timeZone: IST_ZONE,
     weekday: 'long',
     day: 'numeric',

@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import type { Account } from './api/account'
 import { House, LogIn, UserPlus, ClipboardList, LayoutDashboard,
   CloudSun, Sun, Users, Phone, HeartPulse, type LucideIcon } from 'lucide-react'
@@ -41,11 +42,12 @@ function PersonalRoutes() {
 }
 
 function NotFound() {
+  const { t } = useLanguage()
   return (
     <section className="panel">
       <p className="font-semibold text-pine">Winter Heart Shield</p>
-      <h1 className="my-3 text-3xl font-bold">Page not found</h1>
-      <Link className="control bg-ocean text-white" to="/">Return home</Link>
+      <h1 className="my-3 text-3xl font-bold">{t("Page not found")}</h1>
+      <Link className="control bg-ocean text-white" to="/">{t("Return home")}</Link>
     </section>
   )
 }
