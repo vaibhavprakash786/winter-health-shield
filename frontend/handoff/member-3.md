@@ -1,6 +1,6 @@
 # Member 3 | Final AWS deployment
 ## Release scope
-Start with a private staging stack. The integration branch is feature/awsintegration. The older feature/aws-integration branch is the AWS contribution before integration. Record the exact Git SHA that you test. No cloud deployment or live delivery is implied by a successful local build.
+Start with a private staging stack. The integration branch is integration/release. The release branch starts at origin/feature/aws-integration. Avoid pushing to its upstream. Record the exact Git SHA that you test. No cloud deployment or live delivery is implied by a successful local build.
 
 ### What is already wired
 React uses Cognito and the HTTP API in cloud builds. Lambda runs the Python advisory engine against Open-Meteo. DynamoDB stores account profiles, history, optional planner backups and dispatch reservations. Local accounts and SQLite files stay on the developer machine.
@@ -21,8 +21,8 @@ Stop if ownership, spending, provider licensing or privacy decisions are unresol
 Use Windows PowerShell in the repository root with Git, Python 3.13, Node 24, npm, AWS CLI and Chrome. Start with a clean clone. Check the branch and account before running commands. Replace the profile name with your reviewed staging profile.
 
 ```powershell
-git switch feature/awsintegration
-git pull --ff-only origin feature/awsintegration
+git switch integration/release
+git status -sb
 git rev-parse HEAD
 $env:AWS_PROFILE = "whs-staging"
 $region = "ap-south-1"
@@ -35,11 +35,8 @@ aws sts get-caller-identity
 ```powershell
 python -m venv .sam-tools
 .sam-tools/Scripts/python.exe -m pip install aws-sam-cli cfn-lint
-python -m venv intelligence/.venv
-$env:Path = (Resolve-Path intelligence/.venv/Scripts).Path + ";" + $env:Path
-python -m pip install -e "./intelligence[dev]" -r backend/requirements.txt
-python -m pip install "moto[dynamodb,sns]"
-npm.cmd --prefix frontend ci
+powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+$env:Path = (Resolve-Path .venv/Scripts).Path + ";" + $env:Path
 python backend/stage.py
 $sam = ".sam-tools/Scripts/sam.exe"
 & $sam validate --lint --region $region

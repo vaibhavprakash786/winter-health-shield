@@ -1,13 +1,13 @@
 # Winter Heart Shield | Release readiness
 
 - [Member 1 UI tasks](member-1.pdf) · [Editable copy](member-1.md)
-- [Member 3 final AWS deployment](member-3.pdf) · [Editable copy](member-3.md)
+- [Member 3 final AWS deployment](member-3.md) · [Earlier PDF snapshot](member-3.pdf)
 
 The Member 3 guide above supersedes earlier infrastructure plans. Use the current SAM template and backend/DEPLOY.md. The notes below document the original integration baseline.
 
 ## Member 2 verification
 
-The integrated intelligence directory matches [the intelligence branch at b318c88](https://github.com/vaibhavprakash786/winter-health-shield/commit/b318c88745a2d6dabca8b56afbb14993a3367e1d). The core module is deliverable for integration. Production sign-off remains open.
+The integrated intelligence directory includes [the intelligence branch at b318c88](https://github.com/vaibhavprakash786/winter-health-shield/commit/b318c88745a2d6dabca8b56afbb14993a3367e1d) and subsequent daylight and weather changes. Production sign-off remains open.
 
 | Guide stage | Finding |
 | --- | --- |

@@ -6,15 +6,12 @@ For the managed API, Cognito, alerts and hosting see [AWS deployment](../backend
 
 ## Run the integrated app on Windows
 
-Use Node 24, npm and Python 3.12 or 3.13. From the repository root in PowerShell, run the following commands.
+Use Node 24, npm, Chrome and Python 3.13. From the repository root in PowerShell, run the following commands.
 
 ```powershell
-python -m venv intelligence/.venv
-$env:Path = (Resolve-Path intelligence/.venv/Scripts).Path + ";" + $env:Path
-python -m pip install -e "./intelligence[dev]"
-python -m pip install -r backend/requirements.txt
+powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+$env:Path = (Resolve-Path .venv/Scripts).Path + ";" + $env:Path
 Set-Location frontend
-npm.cmd ci
 npm.cmd run build
 python serve.py
 ```
@@ -47,7 +44,7 @@ For offline Python tests use `python -m pytest -m "not live"`. Browser screensho
 
 ## Stage 6A integration handoff
 
-The built client and API share the loopback origin. Vite alone cannot run the account or environmental flows. For a frontend-only environment, substitute `frontend/.venv` for `intelligence/.venv` in both Python setup lines above. Keep test accounts fictional.
+The built client and API share the loopback origin. Vite alone cannot run the account or environmental flows. Keep test accounts fictional.
 
 | Boundary | Local behavior | Work to agree with Member 3 |
 | --- | --- | --- |

@@ -1,16 +1,14 @@
 # Winter Heart Shield | AWS SAM
 
-Run from the repository root with Python 3.13, Node 24 and PowerShell. Use feature/awsintegration. See [Member 3 release checklist](../frontend/handoff/member-3.md) for staging and production gates. Local accounts use SQLite. Cloud accounts use Cognito and DynamoDB. No local credentials or profiles are migrated.
+Run from the repository root with Python 3.13, Node 24 and PowerShell. Use integration/release. See [Member 3 release checklist](../frontend/handoff/member-3.md) for staging and production gates. Local accounts use SQLite. Cloud accounts use Cognito and DynamoDB. No local credentials or profiles are migrated.
 
 ## Build
 
 ```powershell
 python -m venv .sam-tools
 .sam-tools/Scripts/python.exe -m pip install aws-sam-cli cfn-lint
-python -m venv intelligence/.venv
-$env:Path = (Resolve-Path intelligence/.venv/Scripts).Path + ";" + $env:Path
-python -m pip install -e "./intelligence[dev]" -r backend/requirements.txt "moto[dynamodb,sns]"
-npm.cmd --prefix frontend ci
+powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+$env:Path = (Resolve-Path .venv/Scripts).Path + ";" + $env:Path
 python backend/stage.py
 .sam-tools/Scripts/sam.exe validate --lint --region ap-south-1
 .sam-tools/Scripts/sam.exe build

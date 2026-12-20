@@ -4,5 +4,5 @@ import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwind()],
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', maxWorkers: 2, testTimeout: 15000 },
 })

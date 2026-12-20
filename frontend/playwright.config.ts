@@ -1,4 +1,19 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { defineConfig } from '@playwright/test'
+
+function pythonExecutable() {
+  const candidates = process.platform === 'win32'
+    ? [
+        path.resolve('..', '.venv', 'Scripts', 'python.exe'),
+        path.resolve('.venv', 'Scripts', 'python.exe'),
+      ]
+    : [
+        path.resolve('..', '.venv', 'bin', 'python'),
+        path.resolve('.venv', 'bin', 'python'),
+      ]
+  return candidates.find(candidate => fs.existsSync(candidate)) ?? 'python'
+}
 
 export default defineConfig({
   testMatch: '**/*.e2e.ts',
@@ -14,7 +29,7 @@ export default defineConfig({
     navigationTimeout: 20000,
   },
   webServer: {
-    command: 'python serve.py',
+    command: `"${pythonExecutable()}" serve.py`,
     env: { WHS_PORT: '4186', WHS_TEST: '1' },
     url: 'http://127.0.0.1:4186',
   },

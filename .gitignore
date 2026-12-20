@@ -6,3 +6,26 @@ __pycache__/
 .sam-src/
 .sam-cache/
 samconfig.toml
+
+# Python virtual environments & caches
+.venv/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets & environment files
+.env
+.env.*
+!.env.example
+*.local
+*.sqlite3*
+
+# Generated test artifacts & logs
+test-results/
+playwright-report/
+coverage/
+*.log
