@@ -1,6 +1,7 @@
 import type { Account } from './api/account'
 import { House, LogIn, UserPlus, ClipboardList, LayoutDashboard,
-  CloudSun, Sun, Users, Phone, type LucideIcon } from 'lucide-react'
+  CloudSun, Sun, Users, Phone, HeartPulse, type LucideIcon } from 'lucide-react'
+import HeartHealthPage from './pages/HeartHealthPage'
 import SunlightPage from './pages/SunlightPage'
 import { Shirt } from 'lucide-react'
 import WardrobePage from './pages/WardrobePage'
@@ -22,6 +23,7 @@ export const routes: { path: string; title: string; icon: LucideIcon; public?: b
   { path: '/login', title: 'Log in', icon: LogIn, public: true },
   { path: '/register', title: 'Register', icon: UserPlus, public: true },
   { path: '/dashboard', title: 'Dashboard', icon: LayoutDashboard },
+  { path: '/heart-health', title: 'Daily Heart Health', icon: HeartPulse },
   { path: '/forecast', title: 'Forecast and advisories', icon: CloudSun },
   { path: '/sunlight', title: 'Sunlight Planner', icon: Sun },
   { path: '/wardrobe', title: 'Smart Winter Wardrobe', icon: Shirt },
@@ -52,6 +54,7 @@ export default function App({ initial }: { initial?: Account }) {
         <Route element={<AppLayout routes={routes} />}>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/heart-health" element={<HeartHealthPage />} />
           <Route path="/forecast" element={<ForecastPage />} />
           <Route path="/sunlight" element={<SunlightPage />} />
           <Route path="/wardrobe" element={<WardrobePage />} />

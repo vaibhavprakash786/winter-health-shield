@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { account, type Account } from './api/account'
 import type { HealthProfile, LoginInput, RegistrationInput } from './api/profile'
 import { createHistory, type HistoryService } from './api/notifications'
+import { accountStorageKey, defaultPlannerStorage } from './planner/storage'
 
 interface Actions extends Account {
   history: HistoryService
@@ -63,6 +64,7 @@ export function AccountProvider({ children, initial }: { children: ReactNode; in
       try {
         await account('logout')
         history.clear()
+        defaultPlannerStorage.clearUserState(accountStorageKey(state.session?.email))
         setState(guest)
         setError('')
         navigate('/', { replace: true })

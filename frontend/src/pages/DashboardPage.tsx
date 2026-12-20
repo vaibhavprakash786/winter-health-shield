@@ -10,6 +10,7 @@ import ForecastPreview from '../components/dashboard/ForecastPreview'
 import { EmergencyCard, ProfileSummary } from '../components/dashboard/Summaries'
 import AdvisoryHistory from '../components/dashboard/AdvisoryHistory'
 import SunlightCard from '../components/dashboard/SunlightCard'
+import HeartHealthCard from '../components/dashboard/HeartHealthCard'
 import { WardrobeCard } from '../wardrobe/LayerCards'
 
 function Readings({ weather, air, meta }: import('../api/dashboard').DashboardResponse) {
@@ -45,6 +46,7 @@ export default function DashboardPage() {
               advisory={data.advisory} city={data.meta.city} />
           </>}
         </EnvironmentalPanel>
+        <HeartHealthCard />
         <ProfileSummary profile={profile} />
         <AdvisoryHistory key={session?.email} />
       </> : <section className="panel">
