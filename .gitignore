@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 *.pyo
+.sam-tools/
+.aws-sam/
+.sam-src/
+.sam-cache/
+samconfig.toml

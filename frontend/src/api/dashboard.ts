@@ -12,8 +12,12 @@ export interface Weather extends Pick<Conditions, 'temperatureC' | 'observedAt'>
 export interface AirQuality extends Pick<Conditions, 'aqi' | 'scale' | 'observedAt'> {
   pm25?: number
 }
-export interface HourlyForecastEntry { at: string; temperatureC: number; feelsLike?: number; pm25?: number }
+export interface HourlyForecastEntry { at: string; temperatureC: number; feelsLike?: number; pm25?: number
+  usAqi?: number; windKmh?: number; humidity?: number; uv?: number; cloudPercent?: number
+  sunshineMinutes?: number; directWm2?: number; precipitationPercent?: number
+}
 export interface ForecastEntry {
+  sunrise?: string; sunset?: string; suggestedAt?: string; reason?: string
   at: string
   date: string
   lowC: number
@@ -24,6 +28,7 @@ export interface ForecastEntry {
   air?: Pick<AirQuality, 'aqi' | 'scale' | 'pm25'>
 }
 export interface Advisory {
+  highlight?: string
   ruleId?: string
   ruleVersion?: string
   leadTimeMinutes?: number

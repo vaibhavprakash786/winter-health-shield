@@ -113,7 +113,8 @@ class OpenMeteoWeatherProvider:
             ),
             "hourly": (
                 "temperature_2m,apparent_temperature,relative_humidity_2m,"
-                "wind_speed_10m,weather_code"
+                "wind_speed_10m,weather_code,cloud_cover,uv_index,"
+                "sunshine_duration,direct_radiation,precipitation_probability"
             ),
             "daily": (
                 "temperature_2m_min,temperature_2m_max,apparent_temperature_min,"

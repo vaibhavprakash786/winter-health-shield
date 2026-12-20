@@ -181,11 +181,11 @@ describe('Daily Heart Health Planner UI and integrations', () => {
     // Log session BP reading and medication routine — verify neither is written to localStorage
     fireEvent.change(screen.getByLabelText(/Systolic \(mmHg\)/i), { target: { value: '124' } })
     fireEvent.change(screen.getByLabelText(/Diastolic \(mmHg\)/i), { target: { value: '78' } })
-    fireEvent.click(screen.getByRole('button', { name: /Log session reading/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Log reading/i }))
     expect(screen.getByText(/124\/78 mmHg/)).toBeTruthy()
 
     fireEvent.change(screen.getByLabelText(/Medication name/i), { target: { value: 'Morning Rx' } })
-    fireEvent.click(screen.getByRole('button', { name: /Add to session routine/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Add to routine/i }))
     expect(screen.getByText('Morning Rx')).toBeTruthy()
 
     const dumpedStorage = Object.keys(window.localStorage)
@@ -249,7 +249,7 @@ describe('Daily Heart Health Planner UI and integrations', () => {
     )
 
     fireEvent.change(screen.getByLabelText(/Medication name/i), { target: { value: 'SecretMed' } })
-    fireEvent.click(screen.getByRole('button', { name: /Add to session routine/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Add to routine/i }))
     expect(screen.getByText('SecretMed')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Log out/i }))

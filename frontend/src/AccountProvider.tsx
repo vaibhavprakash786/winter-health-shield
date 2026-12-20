@@ -37,7 +37,7 @@ export function AccountProvider({ children, initial }: { children: ReactNode; in
     account('session').then(result => {
       if (active) setState(result)
     }, () => {
-      if (active) setError('Cannot reach the local account server. Check the server and reload.')
+      if (active) setError('Cannot reach the account server. Check the server and reload.')
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [initial])

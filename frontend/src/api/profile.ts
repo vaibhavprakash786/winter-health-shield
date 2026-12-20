@@ -9,7 +9,7 @@ export const conditions = [
 export type Condition = typeof conditions[number]
 
 export type Notifications = { enabled: false } |
-  { enabled: true; consent: true; email?: string }
+  { enabled: true; consent: true; automatic?: boolean; email?: string }
 
 export interface HealthProfile {
   name: string

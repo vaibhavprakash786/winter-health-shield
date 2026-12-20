@@ -93,7 +93,7 @@ it('stops on capture, starts again on retake and validates the accepted file', a
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(callback => callback(new Blob([])))
   click('Use this photo')
   expect((await screen.findByRole('alert')).textContent).toContain('10 MB')
-  expect(screen.queryByText('Run demo scan')).toBeNull()
+  expect(screen.queryByText('Send photo for analysis')).toBeNull()
 })
 
 it('releases a stream that arrives after navigation', async () => {

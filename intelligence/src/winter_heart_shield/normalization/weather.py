@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -171,6 +171,16 @@ def normalize_weather_payload(
         h_wind_unit = str(hourly_units.get("wind_speed_10m", "km/h"))
         h_hum_unit = str(hourly_units.get("relative_humidity_2m", "%"))
 
+        indices = {e.timestamp: e.source_index for e in alignment.entries}
+
+        def metric(key: str, index: int | None, unit: str, maximum: float) -> float | None:
+            if index is None or hourly_units.get(key) != unit:
+                return None
+            value = _safe_series_get(hourly_block.get(key), index)
+            if type(value) in (float, int) and 0 <= value <= maximum:
+                return float(value)
+            return None
+
         for entry, interval_end in list(
             zip(alignment.entries, alignment.interval_ends, strict=True)
         )[:max_hourly_points]:
@@ -208,10 +218,18 @@ def normalize_weather_payload(
                 continue
 
             wcode = _parse_int_or_none(_safe_series_get(hourly_block.get("weather_code"), idx))
+            # Interval aggregates end at the provider timestamp. Never bridge missing hours.
+            end_idx = indices.get(entry.timestamp + timedelta(hours=1))
+            seconds = metric("sunshine_duration", end_idx, "s", 3600)
             hourly_points.append(
                 HourlyWeatherPoint(
                     valid_at=entry.timestamp,
                     interval_end=interval_end,
+                    sunshine_minutes=seconds / 60 if seconds is not None else None,
+                    cloud_percent=metric("cloud_cover", idx, "%", 100),
+                    uv=metric("uv_index", end_idx, "", 100),
+                    direct_wm2=metric("direct_radiation", end_idx, "W/m²", 2000),
+                    precipitation_percent=metric("precipitation_probability", end_idx, "%", 100),
                     temperature_c=t_c,
                     apparent_temperature_c=a_c,
                     humidity_percent=hum,

@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { DEMO_BP_READINGS } from '../../planner/demoFixtures'
 import { istDateKey } from '../../planner/ist'
 import type { BloodPressureReading } from '../../planner/types'
 
@@ -52,8 +51,10 @@ export function validateBpInput(input: {
   }
 }
 
-export default function BloodPressureJournal() {
-  const [readings, setReadings] = useState<BloodPressureReading[]>(DEMO_BP_READINGS)
+export default function BloodPressureJournal({ readings, setReadings }: {
+  readings: BloodPressureReading[]
+  setReadings: (update: (prev: BloodPressureReading[]) => BloodPressureReading[]) => void
+}) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [systolic, setSystolic] = useState('')
   const [diastolic, setDiastolic] = useState('')
@@ -72,13 +73,13 @@ export default function BloodPressureJournal() {
     const newReading = result.reading
     if (editingId) {
       setReadings(prev =>
-        prev.map(r => (r.id === editingId ? { ...newReading, id: editingId, demo: false } : r)),
+        prev.map(r => (r.id === editingId ? { ...newReading, id: editingId } : r)),
       )
       setEditingId(null)
     } else {
       setReadings(prev => [
         ...prev,
-        { ...newReading, id: 'bp-' + Date.now().toString(36), demo: false },
+        { ...newReading, id: 'bp-' + Date.now().toString(36) },
       ])
     }
     setSystolic('')
@@ -116,16 +117,13 @@ export default function BloodPressureJournal() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="bp-journal-heading" className="flex items-center gap-2 text-2xl font-bold">
           <Activity className="shrink-0 text-pine" aria-hidden />
-          Blood Pressure Journal (Session Preview)
+          Blood Pressure Journal
         </h2>
-        <span className="rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-warning">
-          Demonstration / Session-only
-        </span>
+
       </div>
 
       <p className="rounded-xl border border-blue-200 bg-ice p-4 text-base text-navy">
-        For privacy, entries here are kept in your current session only and are never saved to
-        browser storage. Sample rows below are fictional demonstrations. This log does not
+        This log does not
         diagnose blood pressure or recommend medication changes—share readings with your doctor.
       </p>
 
@@ -175,7 +173,7 @@ export default function BloodPressureJournal() {
         <label className="block">
           <span className="text-base font-semibold">Time</span>
           <input
-            type="time"
+            type="time" required
             className="entry mt-1"
             value={time}
             onChange={e => setTime(e.target.value)}
@@ -189,7 +187,7 @@ export default function BloodPressureJournal() {
         <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-5">
           <button type="submit" className="primary">
             <Plus size={18} aria-hidden />
-            {editingId ? 'Update session reading' : 'Log session reading'}
+            {editingId ? 'Update reading' : 'Log reading'}
           </button>
           {editingId && (
             <button
@@ -211,7 +209,7 @@ export default function BloodPressureJournal() {
 
       {chartData.length > 0 && (
         <div className="rounded-2xl border border-blue-100 bg-white p-4">
-          <h3 className="mb-3 text-lg font-bold text-navy">Session Blood Pressure Trend (mmHg)</h3>
+          <h3 className="mb-3 text-lg font-bold text-navy">Blood Pressure Trend (mmHg)</h3>
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
@@ -240,7 +238,7 @@ export default function BloodPressureJournal() {
       )}
 
       {readings.length === 0 ? (
-        <p className="text-base text-slate-700">No blood pressure readings in this session.</p>
+        <p className="text-base text-slate-700">No blood pressure readings.</p>
       ) : (
         <ul className="space-y-2">
           {readings.map(r => (
@@ -252,11 +250,7 @@ export default function BloodPressureJournal() {
                 <p className="text-lg font-bold text-navy">
                   {r.systolic}/{r.diastolic} mmHg
                   {r.pulse != null ? ` · Pulse ${r.pulse} BPM` : ''}
-                  {r.demo && (
-                    <span className="ml-2 rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-warning">
-                      Fictional demo
-                    </span>
-                  )}
+
                 </p>
                 <p className="text-sm text-slate-600">
                   {r.date} at {r.time}

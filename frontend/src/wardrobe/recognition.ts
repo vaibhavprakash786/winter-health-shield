@@ -1,9 +1,34 @@
 import type { ClothingRecognitionProvider, ClothingScanResult, GarmentDetection } from './types'
 import { garments } from './types'
 
-export const demoProvider: ClothingRecognitionProvider = {
-  async prepare() { await import('../data/wardrobeDemo') },
-  async analyze() { return (await import('../data/wardrobeDemo')).sampleScan },
+import { apiFetch, cloud } from '../api/transport'
+
+export function outfitProvider(accountEmail?: string): ClothingRecognitionProvider | undefined {
+  if (!cloud || !accountEmail || import.meta.env.VITE_SCANS !== 'true') return
+  return {
+    async prepare() {},
+    async analyze(photo) {
+      const bitmap = await createImageBitmap(photo)
+      const canvas = document.createElement('canvas')
+      try {
+        const scale = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height))
+        canvas.width = Math.round(bitmap.width * scale)
+        canvas.height = Math.round(bitmap.height * scale)
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw Error('Canvas unavailable')
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      } finally {
+        bitmap.close()
+      }
+      const jpeg = canvas.toDataURL('image/jpeg', 0.8).split(',')[1]
+      const result = await apiFetch('/api/outfit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountEmail, jpeg, consent: true }),
+      })
+      if (!result.ok) throw Error('Analysis unavailable')
+      return result.json()
+    },
+  }
 }
 
 export function reviewLabel(item: GarmentDetection) {

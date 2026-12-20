@@ -1,3 +1,4 @@
+import { automaticAlerts } from '../../api/transport'
 import { Phone, Users, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { HealthProfile } from '../../api/profile'
@@ -21,7 +22,8 @@ export function ProfileSummary({ profile }: { profile: HealthProfile }) {
         <p className="font-semibold text-pine">{notifications.enabled ? 'Family sharing enabled' : 'Notifications disabled'}</p>
         {notifications.enabled && !notifications.email && <p>Contact information not provided.</p>}
         {notifications.enabled && notifications.email && <p>Contact configured · Unverified</p>}
-        <p>No messages are sent automatically.</p>
+        <p>{automaticAlerts && notifications.enabled && notifications.automatic
+          ? 'Scheduled email requires recipient confirmation.' : 'No messages are sent automatically.'}</p>
         <Link className="control text-ocean underline" to="/family">View family care</Link>
       </section>
     </div>

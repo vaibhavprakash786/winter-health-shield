@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { automaticAlerts } from '../../api/transport'
 import { Trash2, Users } from 'lucide-react'
 import { Choice, Field, emailValid, useSubmission } from '../Fields'
 import { useAccount } from '../../AccountProvider'
@@ -10,6 +11,7 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
   const [enabled, setEnabled] = useState(saved.enabled)
   const [email, setEmail] = useState(saved.enabled ? saved.email ?? '' : '')
   const [consent, setConsent] = useState(saved.enabled && saved.consent)
+  const [automatic, setAutomatic] = useState(!!(saved.enabled && saved.automatic))
   const [feedback, setFeedback] = useState('')
 
   function resetFeedback() {
@@ -25,7 +27,7 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
       onEdit(false)
       setEnabled(false)
       setEmail('')
-      setConsent(false)
+      setAutomatic(false); setConsent(false)
       setFeedback('Notifications disabled. Contact and consent cleared.')
     })
   }
@@ -39,7 +41,7 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
     if (!consent) next.authorize = 'Give consent or disable notifications before saving.'
     if (!validate(next)) return
     submit(async () => {
-      await updateNotifications({ enabled: true, email: address || undefined, consent: true })
+      await updateNotifications({ enabled: true, email: address || undefined, consent: true, automatic: automaticAlerts && automatic && !!address })
       onEdit(false)
       setEmail(address)
       setFeedback('Preferences saved.')
@@ -58,7 +60,7 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
           <Choice id="enable" label="Enable family notifications" checked={enabled} onChange={e => {
             resetFeedback()
             setEnabled(e.target.checked)
-            setConsent(false)
+            setAutomatic(false); setConsent(false)
             setEmail('')
           }} />
           {enabled ? <>
@@ -66,8 +68,10 @@ export default function FamilyContactForm({ saved, onEdit }: { saved: Notificati
               placeholder="family@example.com" error={errors.recipient} onChange={e => {
                 resetFeedback()
                 setEmail(e.target.value)
-                setConsent(false)
+                setAutomatic(false); setConsent(false)
               }} />
+            {automaticAlerts && email && <Choice id="automatic" label="Send a confirmation request and enable scheduled alerts after the recipient accepts."
+              checked={automatic} onChange={e => { resetFeedback(); setAutomatic(e.target.checked) }} />}
             <Choice id="authorize" label="I authorize the use of this contact for environmental alerts."
               checked={consent} error={errors.authorize} onChange={e => {
                 resetFeedback()

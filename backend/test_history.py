@@ -1,5 +1,5 @@
 
-from backend.history import save_advisory, get_history
+from backend.history import get_history, save_advisory
 
 
 def sample_advisory():

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
 import CameraPanel from './CameraPanel'
 import { accepted, preview } from './image'
-import { demoProvider, reviewLabel } from './recognition'
+import { reviewLabel } from './recognition'
 import { garments, type ClothingRecognitionProvider, type ClothingScanResult, type Garment } from './types'
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
   confirm: (garment: Garment, source: string) => void
 }
 
-export default function Scanner({ provider = demoProvider, confirm }: Props) {
+export default function Scanner({ provider, confirm }: Props) {
   const [photo, setPhoto] = useState<{ file: File; url: string }>()
   const [result, setResult] = useState<ClothingScanResult>()
   const [busy, setBusy] = useState('')
@@ -43,15 +43,15 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
     }
   }
   async function scan() {
-    if (!photo) return
+    if (!photo || !provider) return
     const id = ++request.current
     setError('')
     setResult(undefined)
     try {
-      setBusy(provider === demoProvider ? 'Loading demonstration…' : 'Loading model…')
+      setBusy('Preparing photo…')
       await provider.prepare()
       if (id !== request.current) return
-      setBusy(provider === demoProvider ? 'Preparing fictional results…' : 'Analysing garments…')
+      setBusy('Analysing garments…')
       const found = await provider.analyze(photo.file)
       if (id === request.current) setResult(found)
     } catch {
@@ -62,7 +62,7 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
   }
   return <section className="panel space-y-4" aria-labelledby="scanner">
     <h2 id="scanner" className="flex items-center gap-3 text-2xl font-bold"><ScanLine aria-hidden />Smart Clothes Scanner</h2>
-    <p className="rounded-xl bg-amber-50 p-4 text-warning"><strong>Demonstration scanner.</strong> Fixed examples only. Your photo stays on this device and is never analysed or uploaded.</p>
+    <p className="rounded-xl bg-amber-50 p-4 text-warning">Your preview stays on this device.{provider && ' Only “Send photo for analysis” shares this image with AWS Rekognition. Use clothing-only photos without faces or private details. Review each suggestion.'}</p>
     <p>Use the preview to check your outfit or skip straight to the checklist. JPEG, PNG or WebP up to 10 MB.</p>
     <input hidden aria-label="Outfit file" type="file" accept={accepted} ref={picker} onChange={e => {
       void select(e.currentTarget.files?.[0])
@@ -72,7 +72,7 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
     {photo && <>
       <img className="max-h-72 w-full rounded-xl bg-ice object-contain" alt="Your selected outfit preview" src={photo.url} />
       <div className="flex flex-wrap gap-2">
-        <button className="primary bg-pine" disabled={!!busy} onClick={scan}>Run demo scan</button>
+        {provider && <button className="primary bg-pine" disabled={!!busy} onClick={scan}>Send photo for analysis</button>}
         <button className="control text-ocean underline" onClick={reset}>Remove photo</button>
       </div>
       <p className="text-base">Removing the photo keeps your confirmed checklist.</p>
@@ -80,14 +80,14 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
     {busy && <p role="status">{busy}</p>}
     {error && <p role="alert" className="text-warning">{error}</p>}
     {result && <div className="space-y-3">
-      <h3 className="text-xl font-bold">{result.source === 'demo' ? 'Fictional results · Review each example' : 'Model detections · Review each item'}</h3>
+      <h3 className="text-xl font-bold">Model detections · Review each item</h3>
       {!result.detections.length && <p>No garments detected. Add items manually.</p>}
       {result.detections.map((item, i) => {
         const label = reviewLabel(item)
         return <form key={i} className="rounded-xl bg-ice p-3" onSubmit={e => {
           e.preventDefault()
           const chosen = garments.find(g => g === new FormData(e.currentTarget).get('item'))
-          if (chosen) confirm(chosen, chosen !== label ? 'Manual correction' : result.source === 'demo' ? 'Confirmed from demo' : 'Model suggestion confirmed')
+          if (chosen) confirm(chosen, chosen !== label ? 'Manual correction' : 'Model suggestion confirmed')
         }}>
           <label className="block">Item {i + 1} · {label === 'Unknown' ? 'Cannot determine' : label}
             {result.source === 'model' && item.confidence != null && ' · Model confidence ' + Math.round(item.confidence * 100) + '%'}

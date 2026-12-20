@@ -4,27 +4,22 @@ import hashlib
 import hmac
 import json
 import os
-import re
 import secrets
 import sqlite3
+import sys
 import time
 from contextlib import closing
 from http.cookies import SimpleCookie
 from pathlib import Path
 from threading import BoundedSemaphore
 
-from winter_heart_shield.models.profile import ProfileContext
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from backend.validation import AccountError, label, validate_profile, email_address
 
 STORE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "WinterHeartShield"
 DB = STORE / "accounts.sqlite3"
 TTL = 12 * 3600
 LIMIT = BoundedSemaphore(2)
-
-
-class AccountError(Exception):
-    def __init__(self, code, message):
-        self.code = code
-        super().__init__(message)
 
 
 def initialize():
@@ -51,46 +46,6 @@ def password_hash(password, salt):
         return hashlib.scrypt(
             password.encode(), salt=salt, n=131072, r=8, p=1, maxmem=256 * 1024 * 1024
         )
-
-
-def email_address(value):
-    if (
-        not isinstance(value, str)
-        or len(value) > 254
-        or not re.fullmatch(r"[a-zA-Z0-9_+.\-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+", value)
-    ):
-        raise AccountError(400, "Enter a valid email address.")
-    return value.lower()
-
-
-def label(s):
-    if not isinstance(s, str) or len(s) > 100 or not any(c.isalpha() for c in s):
-        raise AccountError(400, "Check your name and city.")
-    return s.strip()
-
-
-def validate_profile(data):
-    context = ProfileContext.model_validate(data)
-    if not context.age:
-        raise AccountError(400, "Enter your age.")
-    prefs = data.get("notifications")
-    if not isinstance(prefs, dict) or type(prefs.get("enabled")) is not bool:
-        raise AccountError(400, "Check your sharing preferences.")
-    notifications = {"enabled": False}
-    if prefs["enabled"]:
-        if prefs.get("consent") is not True:
-            raise AccountError(400, "Consent is required for family sharing.")
-        notifications = {"enabled": True, "consent": True}
-        if prefs.get("email"):
-            notifications["email"] = email_address(prefs["email"])
-    return dict(
-        name=label(data.get("name")),
-        city=label(data.get("city")),
-        age=context.age,
-        conditions=context.conditions,
-        activity=context.activity_preference,
-        notifications=notifications,
-    )
 
 
 def request(path, data, cookies):

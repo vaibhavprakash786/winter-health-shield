@@ -1,3 +1,5 @@
+> Historical design notes. See [the deployment handout](member-3.md) for the current cloud features and checks.
+
 # Smart Sunlight Planner integration proposal
 
 This is a frontend handoff for discussion. No shared contract has changed.

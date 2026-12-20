@@ -5,7 +5,6 @@ import sqlite3
 import os
 import sys
 import tempfile
-from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -16,62 +15,7 @@ sys.path.insert(0, str(ROOT.parent))
 from backend.api import dispatch_outlook, dispatch_advisories
 from backend.history import save_advisory, get_history
 import accounts  # noqa: E402
-from examples.lambda_integration import lambda_handler  # noqa: E402
-from winter_heart_shield import to_frontend_dashboard  # noqa: E402
-from winter_heart_shield.models.response import AnalysisResult  # noqa: E402
-
-
-def dashboard(body):
-    """Enrich only the local UI contract, using one analysis for both series."""
-    response = lambda_handler({"body": body})
-    if response["statusCode"] != 200:
-        return response
-    result = AnalysisResult.model_validate_json(response["body"])
-    activity = (body.get("profile") or {}).get("activity", "No preference")
-    payload = to_frontend_dashboard(result, activity=activity)
-    payload["meta"]["simulated"] = result.mode.value == "demo"
-    # Keep unknown measurements distinct from legitimate zero readings.
-    weather = result.current.weather
-    if weather and "weather" in payload:
-        payload["weather"].update(
-            wind=weather.wind_speed_kmh,
-            humidity=weather.humidity_percent,
-            feelsLike=weather.apparent_temperature_c,
-        )
-    primary = result.advisories.primary
-    if primary and "advisory" in payload:
-        payload["advisory"].update(
-            ruleId=primary.rule_id,
-            ruleVersion=primary.rule_version,
-            coverageComplete=primary.coverage_complete,
-            personalizationNote=primary.personalization_note,
-            leadTimeMinutes=primary.lead_time_minutes,
-        )
-    particles = {p.valid_at: p.pollutants.pm25 for p in result.forecast.hourly_air_quality}
-    windows = [
-        {"start": w.window_start.isoformat(), "end": w.window_end.isoformat()}
-        for w in result.advisories.active + result.advisories.upcoming
-        if w.priority.value != "routine"
-    ]
-    payload["warnings"] = [
-        {
-            "id": w.id,
-            "start": w.window_start.isoformat(),
-            "end": w.window_end.isoformat(),
-            "title": w.title,
-            "explanation": w.reason,
-        }
-        for w in result.advisories.active + result.advisories.upcoming
-        if w.priority.value != "routine" and w != result.advisories.primary
-    ]
-    for day in payload.get("forecast", []):
-        day["windows"] = windows
-        for hour in day.get("hourly", []):
-            pm = particles.get(datetime.fromisoformat(hour["at"]))
-            if pm is not None:
-                hour["pm25"] = pm
-    return {"statusCode": 200, "body": json.dumps(payload, ensure_ascii=False)}
-
+from backend.dashboard import dashboard
 
 PORT = int(os.environ.get("WHS_PORT", "4174"))
 HOST = f"127.0.0.1:{PORT}"
@@ -185,6 +129,9 @@ class App(SimpleHTTPRequestHandler):
                     )
 
             self.reply(response["statusCode"], response["body"].encode())
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            # A navigation or refresh cancelled this request.
+            return
         except accounts.AccountError as exc:
             self.reply(exc.code, json.dumps({"error": str(exc)}).encode())
         except (ValueError, TypeError, AttributeError):

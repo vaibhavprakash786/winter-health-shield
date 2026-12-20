@@ -1,7 +1,8 @@
+import { apiFetch } from './transport'
 import { displayCity, category, type DashboardResponse } from './dashboard'
 
 export async function analyze(signal: AbortSignal, city?: string) {
-  const response = await fetch(city ? '/api/outlook' : '/api/advisories', {
+  const response = await apiFetch(city ? '/api/outlook' : '/api/advisories', {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(city ? { city } : {}),
   })

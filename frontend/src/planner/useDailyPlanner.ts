@@ -213,6 +213,14 @@ export function useDailyPlanner(
 
   return {
     accountKey,
+    prefs,
+    done: completions,
+    restore(saved: HealthPlannerPreferences, done: Record<string, DailyActivityCompletion>) {
+      storage.savePreferences(accountKey, saved)
+      storage.saveCompletions(accountKey, dateIst, done)
+      setPrefs(saved)
+      setCompletions(done)
+    },
     dateIst,
     plan,
     progress,

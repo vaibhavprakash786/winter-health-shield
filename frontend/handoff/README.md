@@ -1,7 +1,9 @@
-# Winter Heart Shield | Release readiness, 18 December 2026
+# Winter Heart Shield | Release readiness
 
 - [Member 1 UI tasks](member-1.pdf) · [Editable copy](member-1.md)
-- [Member 3 AWS tasks](member-3.pdf) · [Editable copy](member-3.md)
+- [Member 3 final AWS deployment](member-3.pdf) · [Editable copy](member-3.md)
+
+The Member 3 guide above supersedes earlier infrastructure plans. Use the current SAM template and backend/DEPLOY.md. The notes below document the original integration baseline.
 
 ## Member 2 verification
 

@@ -5,7 +5,6 @@ import { useAccount } from '../AccountProvider'
 import { EnvironmentalPanel, RefreshForecast } from '../context/EnvironmentalProvider'
 import { ist } from '../api/dashboard'
 import { familyPlan, fromDashboard, localDay, opportunity, protection, range, time, type DaylightPlan } from '../api/sunlight'
-import { example, scenarios } from '../data/sunlightScenarios'
 import DaylightTimeline, { Conditions } from '../components/DaylightTimeline'
 
 function DaylightArc({ plan }: { plan: DaylightPlan }) {
@@ -69,7 +68,7 @@ export function PlanView({ plan }: { plan: DaylightPlan }) {
       </div>}
       <h3 className="text-xl font-bold">{hour ? 'Why this time?' : 'Why no suggestion?'}</h3>
       <p>{hour ? message : meta.simulated ? 'Check the forecast and any warnings before choosing another time.'
-        : 'Hourly sunlight, UV, wind, precipitation and US AQI are not supplied yet. Current conditions cannot confirm a daylight opportunity.'}</p>
+        : 'Review hourly conditions and warning periods below. Current readings alone cannot establish a suitable time.'}</p>
       <p>A window is a possible time to go outside. It does not prescribe time in direct sun or guarantee medical safety.</p>
       <div className="flex flex-wrap gap-3">
         <a className="primary" href="#hours">View hourly conditions</a>
@@ -102,26 +101,13 @@ export function PlanView({ plan }: { plan: DaylightPlan }) {
 
 export default function SunlightPage() {
   const { profile } = useAccount()
-  const [demo, setDemo] = useState(-1)
-  const canDemo = import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname)
   return <div className="space-y-5">
     <Link to="/dashboard" className="control text-ocean"><ArrowLeft aria-hidden />Back to dashboard</Link>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-3xl font-bold">Smart Sunlight Planner</h1>
-      {demo < 0 && profile && <RefreshForecast />}
+      {profile && <RefreshForecast />}
     </div>
-    {canDemo && <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-      {demo < 0 ? <button className="control text-ocean underline" onClick={() => setDemo(0)}>Explore fictional demo scenarios</button>
-        : <><strong>Demonstration only · Fictional data for Patna</strong>
-          <label className="block">Example forecast
-            <select className="entry" value={demo} onChange={e => setDemo(Number(e.target.value))}>
-              {scenarios.map((name, i) => <option key={name} value={i}>{name}</option>)}
-            </select>
-          </label>
-          <button className="control text-ocean underline" onClick={() => setDemo(-1)}>Exit demonstration</button>
-        </>}
-    </div>}
-    {demo >= 0 ? <PlanView key={demo} plan={example(demo)} /> : profile ?
+    {profile ?
       <EnvironmentalPanel activity={profile.activity} historical={data => <PlanView plan={fromDashboard(data)} />}>
         {data => <PlanView plan={fromDashboard(data)} />}
       </EnvironmentalPanel> : <section className="panel">

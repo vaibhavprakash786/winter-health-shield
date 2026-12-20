@@ -89,9 +89,12 @@ function imageFixture() {
 
 it('previews, corrects a fictional detection and revokes the URL on removal', async () => {
   const confirm = vi.fn()
-  render(<Scanner confirm={confirm} />)
+  render(<Scanner confirm={confirm} provider={{
+    async prepare() {},
+    async analyze() { return { source: 'model', detections: [{ garment: 'Shirt' }] } },
+  }} />)
   const revoke = imageFixture()
-  fireEvent.click(await screen.findByText('Run demo scan'))
+  fireEvent.click(await screen.findByText('Send photo for analysis'))
   fireEvent.change(await screen.findByLabelText(/Item 1/), { target: { value: 'Sweater' } })
   expect(confirm).not.toHaveBeenCalled()
   fireEvent.click(screen.getByText('Confirm item 1'))
@@ -105,7 +108,7 @@ it('keeps manual fallback on provider failure and cleans up on navigation', asyn
   const provider = { prepare: vi.fn().mockRejectedValue(new Error()), analyze: vi.fn() }
   const view = render(<Scanner confirm={vi.fn()} provider={provider} />)
   const revoke = imageFixture()
-  fireEvent.click(await screen.findByText('Run demo scan'))
+  fireEvent.click(await screen.findByText('Send photo for analysis'))
   expect((await screen.findByRole('alert')).textContent).toMatch(/manual/)
   expect(provider.analyze).not.toHaveBeenCalled()
   view.unmount()

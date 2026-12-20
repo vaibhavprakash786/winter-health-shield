@@ -1,3 +1,5 @@
+import AccountControls from '../components/AccountControls'
+import { automaticAlerts, cloud } from '../api/transport'
 import { Navigate } from 'react-router-dom'
 import { useRef, useState, type FormEvent } from 'react'
 import { HeartPulse, ArrowRight, Check, Users } from 'lucide-react'
@@ -56,7 +58,7 @@ export default function ProfilePage() {
     submit(() => save({
       name: name.trim(), age: Number(age), city: city.trim(), activity, conditions: selected,
       notifications: enabled && consent
-        ? { enabled: true, consent, email: contact.trim() || undefined }
+        ? { enabled: true, consent, automatic: automaticAlerts && !!(family?.enabled && family.email === contact.trim() && family.automatic), email: contact.trim() || undefined }
         : { enabled: false },
     }))
   }
@@ -66,8 +68,8 @@ export default function ProfilePage() {
       <h1 className="flex items-center gap-3 text-3xl font-bold">
         <HeartPulse className="shrink-0 text-pine" aria-hidden />Health profile
       </h1>
-      <p className="my-5 rounded-xl bg-ice p-4"><strong>Saved locally without database encryption.</strong>
-        The local engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo.</p>
+      <p className="my-5 rounded-xl bg-ice p-4"><strong>{cloud ? 'Saved in AWS.' : 'Saved locally without database encryption.'}</strong>
+        The advisory engine uses age, conditions and outdoor preference for reminders. Live lookup sends the city to Open-Meteo.</p>
       <div aria-hidden className="mb-4 flex gap-2">
         {steps.map((title, i) => (
           <span key={title} className={`h-2 flex-1 rounded-full ${i <= step ? 'bg-pine' : 'bg-blue-100'}`} />
@@ -134,6 +136,7 @@ export default function ProfilePage() {
           </div>
         </fieldset>
       </form>
+      {cloud && <AccountControls email={session.email} />}
       {errors.form && <p role="alert" className="error">{errors.form}</p>}
     </section>
   )

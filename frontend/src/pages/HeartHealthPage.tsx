@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import type { BloodPressureReading, MedicationRoutine } from '../planner/types'
+import PlannerBackup from '../components/planner/PlannerBackup'
 import {
   ArrowLeft,
   Calendar,
@@ -27,7 +30,15 @@ import { useDailyPlanner } from '../planner/useDailyPlanner'
 export default function HeartHealthPage() {
   const { session, profile } = useAccount()
 
+  return <DailyPage key={session?.email ?? 'guest'} session={session} profile={profile} />
+}
+
+function DailyPage({ session, profile }: Pick<ReturnType<typeof useAccount>, 'session' | 'profile'>) {
   const planner = useDailyPlanner(session?.email)
+  const [readings, setReadings] = useState<BloodPressureReading[]>([])
+  const [routine, setRoutine] = useState<{ day: string; items: MedicationRoutine[] }>({ day: planner.dateIst, items: [] })
+  const medications = routine.day === planner.dateIst ? routine.items :
+    routine.items.map(item => ({ ...item, takenToday: false }))
   const {
     accountKey,
     plan,
@@ -231,9 +242,16 @@ export default function HeartHealthPage() {
       {/* Voluntary Smoke-Free Support */}
       <SmokingCessationSection key={`smoking-${accountKey}`} />
 
-      {/* Optional Session-Only Previews (keyed by accountKey so sign-out/switch clears them) */}
-      <BloodPressureJournal key={`bp-${accountKey}`} />
-      <MedicationRoutinePanel key={`med-${accountKey}`} />
+      <PlannerBackup email={session?.email}
+        snapshot={{ day: planner.dateIst, readings, medications, prefs: planner.prefs, done: planner.done }}
+        restore={saved => {
+          setReadings(saved.readings)
+          setRoutine({ day: saved.day, items: saved.medications })
+          planner.restore(saved.prefs, saved.day === planner.dateIst ? saved.done : {})
+        }} />
+      <BloodPressureJournal readings={readings} setReadings={setReadings} />
+      <MedicationRoutinePanel items={medications} setItems={update =>
+        setRoutine({ day: planner.dateIst, items: update(medications) })} />
 
       <EmergencyCard />
     </div>

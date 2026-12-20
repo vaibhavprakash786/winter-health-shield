@@ -1,5 +1,7 @@
 # Winter Heart Shield
 
+For the managed API, Cognito, alerts and hosting see [AWS deployment](../backend/DEPLOY.md).
+
 [India research, competitor comparison and pilot plan](INDIA-FEASIBILITY.md)
 
 ## Run the integrated app on Windows

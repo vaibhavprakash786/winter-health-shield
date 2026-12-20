@@ -30,8 +30,8 @@ test('Chrome simulated camera captures, retakes and releases a real video stream
   }
   await button('Use this photo').click()
   await expect(page.getByAltText('Your selected outfit preview')).toBeVisible()
-  await button('Run demo scan').click()
-  await button('Confirm item 1').click()
+  await expect(button('Send photo for analysis')).toHaveCount(0)
+  await page.getByLabel('Jacket', { exact: true }).selectOption('Confirmed')
   await expect(page.getByLabel('Jacket', { exact: true })).toHaveValue('Confirmed')
   await button('Remove photo').click()
   await page.setViewportSize({ width: 320, height: 720 })

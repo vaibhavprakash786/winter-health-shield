@@ -31,7 +31,7 @@ export function conditions(data: DashboardResponse, selection: string, extraWarm
     city: meta.city, at, forecast, extraWarmth, freshness: meta.freshness,
     temperatureC: forecast ? slot?.temperatureC : weather?.temperatureC,
     feelsLike: forecast ? slot?.feelsLike : weather?.feelsLike,
-    wind: forecast ? undefined : weather?.wind, humidity: forecast ? undefined : weather?.humidity,
+    wind: forecast ? slot?.windKmh : weather?.wind, humidity: forecast ? slot?.humidity : weather?.humidity,
     laterC: later.length ? Math.min(...later.map(h => h.temperatureC)) : undefined,
     warnings: warnings.map(({ title, start, end }) => ({ title, start, end })),
   }

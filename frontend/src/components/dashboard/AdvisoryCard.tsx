@@ -31,6 +31,7 @@ export default function AdvisoryCard({ advisory, clock }: { advisory: Advisory; 
         </p>
         <h2 className="my-3 text-2xl font-bold tracking-tight sm:text-3xl">{advisory.title}</h2>
         <p>{advisory.explanation}</p>
+        {advisory.highlight && <p className="mt-2"><strong>AI-selected factor</strong> &middot; {advisory.highlight}</p>}
         <p className="mt-3 font-semibold">{ist(advisory.start)} – {ist(advisory.end)}</p>
         <p className="mt-2">Your outdoor preference · {advisory.activity}</p>
       </div>

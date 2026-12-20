@@ -1,3 +1,5 @@
+> Historical design notes. See [the deployment handout](member-3.md) for the current cloud features and checks.
+
 # Winter wardrobe · Member 2 and Member 3 handoff
 
 This proposal does not change a shared contract. No remote scanner is configured and no model is shipped.

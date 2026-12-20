@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api/transport'
 
 import { useState } from 'react'
 import { ist } from '../../api/dashboard'
@@ -23,7 +24,7 @@ export default function AdvisoryHistory() {
     setRecords(null)
 
     try {
-      const response = await fetch('/api/history', {
+      const response = await apiFetch('/api/history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),

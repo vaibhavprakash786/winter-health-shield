@@ -8,6 +8,7 @@ import { RefreshForecast, useForecastRevision } from '../context/EnvironmentalPr
 import { availableHours, conditions, periods, recommend } from '../wardrobe/guidance'
 import { compare } from '../wardrobe/compare'
 import { Guidance, Warnings } from '../wardrobe/LayerCards'
+import { outfitProvider } from '../wardrobe/recognition'
 import Scanner from '../wardrobe/Scanner'
 import { garments, type Choice, type Garment, type Outfit } from '../wardrobe/types'
 
@@ -31,7 +32,7 @@ function useWeather(city?: string) {
 const choices: Choice[] = ['Cannot determine', 'Confirmed', 'Not wearing']
 
 export default function WardrobePage() {
-  const { profile } = useAccount()
+  const { profile, session } = useAccount()
   const weather = useWeather(profile?.city)
   const data = weather?.data
   const [params, setParams] = useSearchParams()
@@ -82,7 +83,7 @@ export default function WardrobePage() {
           <Guidance advice={advice} />
         </>}
     </section>
-    <Scanner confirm={(g, source) => choose(g, 'Confirmed', source)} />
+    <Scanner key={session?.email} provider={outfitProvider(session?.email)} confirm={(g, source) => choose(g, 'Confirmed', source)} />
     <section className="panel space-y-4">
       <h2 className="text-2xl font-bold">Manual outfit checklist</h2>
       <p>Confirm what you wear, including hidden layers. Choose “Not wearing” only when you know. Check material, warmth and coverage yourself.</p>

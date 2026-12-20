@@ -51,10 +51,11 @@ export function fromDashboard(data: DashboardResponse): DaylightPlan {
       blocks.push({ ...w, title: 'Environmental warning' })
   }
   return {
+    sunrise: day?.sunrise, sunset: day?.sunset, suggestedAt: day?.suggestedAt, reason: day?.reason,
     meta, issued: forecastIssued, warnings: blocks, current: { weather: data.weather, air: data.air },
     hours: (day?.hourly ?? []).filter(h => localDay(h.at) === localDay(meta.clock)
       && Date.parse(h.at) + 3600000 > Date.parse(meta.clock))
-      .map(({ at, temperatureC, feelsLike, pm25 }) => ({ at, temperatureC, feelsLike, pm25 })),
+      .map(h => ({ ...h })),
   }
 }
 
@@ -68,7 +69,7 @@ export function opportunity(plan: DaylightPlan): { hour?: DaylightHour; message:
   const { meta, issued, hours, sunrise, sunset, reason } = plan
   const now = Date.parse(meta.clock)
   if (meta.freshness === 'stale') return { message: 'Outdated forecast. Refresh before making plans.' }
-  if (meta.freshness !== 'recent' || !issued || !(Date.parse(issued) <= now))
+  if (meta.freshness !== 'recent' || (!issued && !(sunrise && meta.simulated === false)) || !Number.isFinite(now) || (issued && !(Date.parse(issued) <= now)))
     return { message: 'Forecast timing unavailable.' }
   if (sunset && now >= Date.parse(sunset)) return { message: 'No remaining daylight today.' }
   const hour = hours.find(h => h.at === plan.suggestedAt)

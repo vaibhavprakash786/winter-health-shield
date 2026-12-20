@@ -1,3 +1,5 @@
+> Historical design notes. See [the deployment handout](member-3.md) for the current cloud features and checks.
+
 # Personalized Daily Heart Health Planner · Member 2 & Member 3 Handoff
 
 This document defines the frontend architecture and future backend/intelligence contract for `/heart-health` (`STAGE 6F`). No shared API contracts were modified, and no backend endpoints or AWS resources were provisioned.

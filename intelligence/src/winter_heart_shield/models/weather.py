@@ -47,6 +47,11 @@ class WeatherObservation(StrictModel):
 class HourlyWeatherPoint(StrictModel):
     """Single hourly weather forecast interval [validAt, intervalEnd)."""
 
+    sunshine_minutes: float | None = Field(default=None, alias="sunshineMinutes")
+    direct_wm2: float | None = Field(default=None, alias="directWm2")
+    cloud_percent: float | None = Field(default=None, alias="cloudPercent")
+    uv: float | None = None
+    precipitation_percent: float | None = Field(default=None, alias="precipitationPercent")
     valid_at: datetime = Field(alias="validAt")
     interval_end: datetime | None = Field(default=None, alias="intervalEnd")
     temperature_c: float | None = Field(default=None, alias="temperatureC")
