@@ -1,0 +1,2 @@
+aws-lambda-powertools==3.42.1
+boto3>=1.35,<2

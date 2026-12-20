@@ -1,0 +1,246 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Winter Heart Shield HTTP API and opt-in environmental alerts
+Parameters:
+  WebOrigin:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|https://[A-Za-z0-9.-]+)'
+    Description: Exact frontend origin without a trailing slash
+  BedrockModel:
+    Type: String
+    Default: ''
+    AllowedPattern: '[A-Za-z0-9.:-]*'
+    Description: Optional regional foundation model ID for extractive highlights
+  EnableScans:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+  EnableAlerts:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+Conditions:
+  ScansActive: !Equals [!Ref EnableScans, 'true']
+  CreateWebsite: !Equals [!Ref WebOrigin, '']
+  AlertsActive: !Equals [!Ref EnableAlerts, 'true']
+Resources:
+  Website:
+    Type: AWS::Amplify::App
+    Condition: CreateWebsite
+    Properties:
+      Name: !Sub '${AWS::StackName}-web'
+      Platform: WEB
+      CustomRules:
+        - Source: '</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|svg|woff|woff2|json|map|webp)$)([^.]+$)/>'
+          Target: /index.html
+          Status: '200'
+  Release:
+    Type: AWS::Amplify::Branch
+    Condition: CreateWebsite
+    Properties:
+      AppId: !GetAtt Website.AppId
+      BranchName: production
+      Stage: PRODUCTION
+      EnableAutoBuild: false
+  Users:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: false
+          RequireUppercase: false
+          RequireNumbers: false
+          RequireSymbols: false
+  Browser:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      IdTokenValidity: 15
+      TokenValidityUnits: {IdToken: minutes}
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+  Data:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: {SSEEnabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+      AttributeDefinitions:
+        - {AttributeName: owner, AttributeType: S}
+        - {AttributeName: kind, AttributeType: S}
+        - {AttributeName: sort, AttributeType: S}
+      KeySchema:
+        - {AttributeName: owner, KeyType: HASH}
+        - {AttributeName: kind, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: Recent
+          KeySchema:
+            - {AttributeName: owner, KeyType: HASH}
+            - {AttributeName: sort, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      CorsConfiguration:
+        AllowOrigins:
+          - !If [CreateWebsite, !Sub 'https://production.${Website.DefaultDomain}', !Ref WebOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+      Auth:
+        DefaultAuthorizer: UserToken
+        Authorizers:
+          UserToken:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !GetAtt Users.ProviderURL
+              audience: [!Ref Browser]
+  DeadLetters:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+  Jobs:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 180
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt DeadLetters.Arn
+        maxReceiveCount: 3
+  Shield:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.13
+      CodeUri: .sam-src/
+      Handler: backend.cloud.handler
+      MemorySize: 512
+      Timeout: 28
+      Environment:
+        Variables:
+          BEDROCK_MODEL: !Ref BedrockModel
+          TABLE: !Ref Data
+          QUEUE: !Ref Jobs
+          POOL: !Ref Users
+          SCANS: !Ref EnableScans
+          ALERTS: !Ref EnableAlerts
+          PREFIX: !Sub 'whs-${AWS::StackName}-'
+      Policies:
+        - !If
+          - ScansActive
+          - Statement:
+              - Effect: Allow
+                Action: rekognition:DetectLabels
+                Resource: '*'
+          - !Ref AWS::NoValue
+        - DynamoDBCrudPolicy: {TableName: !Ref Data}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt Jobs.QueueName}
+        - Statement:
+            - Effect: Allow
+              Action: cognito-idp:AdminDeleteUser
+              Resource: !GetAtt Users.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModel}'
+            - Effect: Allow
+              Action: [sns:CreateTopic, sns:DeleteTopic, sns:Subscribe, sns:ListSubscriptionsByTopic, sns:Publish]
+              Resource: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:whs-${AWS::StackName}-*'
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/health
+            Method: GET
+            Auth: {Authorizer: NONE}
+        Outlook:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/outlook
+            Method: POST
+            Auth: {Authorizer: NONE}
+        Protected:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /api/{action}
+            Method: POST
+        Check:
+          Type: Schedule
+          Properties:
+            Schedule: rate(30 minutes)
+            Enabled: !If [AlertsActive, true, false]
+            Input: '{"schedule":true}'
+        Worker:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Jobs.Arn
+            BatchSize: 1
+  FailedJobsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Inspect failed alert jobs before replaying
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt DeadLetters.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+  FunctionErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Inspect service errors in Lambda logs
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Shield
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Shield}'
+      RetentionInDays: 14
+Outputs:
+  WebsiteUrl:
+    Value: !If [CreateWebsite, !Sub 'https://production.${Website.DefaultDomain}', !Ref WebOrigin]
+  HostingId:
+    Condition: CreateWebsite
+    Value: !GetAtt Website.AppId
+  OutfitScans:
+    Value: !Ref EnableScans
+  AutomaticAlerts:
+    Value: !Ref EnableAlerts
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  UserPoolId:
+    Value: !Ref Users
+  UserPoolClientId:
+    Value: !Ref Browser
+  DeadLetterQueue:
+    Value: !Ref DeadLetters
