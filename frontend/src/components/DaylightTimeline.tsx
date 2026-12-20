@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { wardrobeUrl } from '../wardrobe/guidance'
 import { Cloud, CloudRain, Sun, TriangleAlert, Clock } from 'lucide-react'
 import { range, time, warning, protection, type DaylightHour, type DaylightPlan } from '../api/sunlight'
 
@@ -57,6 +59,8 @@ export default function DaylightTimeline({ plan }: { plan: DaylightPlan }) {
     </div>
     <div aria-live="polite" className="space-y-3">
       <h3 className="text-xl font-bold">Selected hour · {range(first)}</h3>
+      {plan.meta.simulated === false && plan.meta.freshness === 'recent' && Date.parse(first.at) > Date.parse(plan.meta.clock) &&
+        <Link className="control text-ocean underline" to={wardrobeUrl(first.at)}>Clothes for this hour</Link>}
       {warning(plan, first) && <p className="text-warning">{warning(plan, first)}</p>}
       <Conditions hour={first} />
     </div>

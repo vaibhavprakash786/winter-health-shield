@@ -1,4 +1,6 @@
 import Outing from './Outing'
+import { Link } from 'react-router-dom'
+import { wardrobeUrl } from '../../wardrobe/guidance'
 import { lazy, Suspense, useState } from 'react'
 import { Clock, Wind } from 'lucide-react'
 import { category, type Metadata, type Advisory, type ForecastEntry } from '../../api/dashboard'
@@ -10,7 +12,7 @@ function degrees(value?: number) {
   return Number.isFinite(value) ? value + '°C' : 'Unavailable'
 }
 
-function HourlyForecast({ day }: { day: ForecastEntry }) {
+function HourlyForecast({ day, clock }: { day: ForecastEntry; clock: string }) {
   return <>
     <h4 className="my-4 flex items-center gap-2 font-bold"><Clock aria-hidden />Hourly forecast · IST</h4>
     {day.hourly?.length ?
@@ -22,6 +24,9 @@ function HourlyForecast({ day }: { day: ForecastEntry }) {
             })}</time>
             <strong className="block text-xl text-ocean">{degrees(hour.temperatureC)}</strong>
             {hour.feelsLike != null && <span>Feels like {degrees(hour.feelsLike)}</span>}
+            {Date.parse(hour.at) > Date.parse(clock) && Number.isFinite(hour.temperatureC) &&
+              <Link className="flex min-h-12 items-center justify-center font-bold text-ocean underline"
+                to={wardrobeUrl(hour.at)}>Clothes</Link>}
           </li>
         ))}
       </ul> : <p>Hourly forecast unavailable for this date.</p>}
@@ -100,7 +105,7 @@ export default function ForecastExplorer({ meta, days, advisory, clock, coldSpel
         {selected.hourly && selected.hourly.length > 0 && selected.hourly.length < 24 &&
           <p className="text-warning">Only {selected.hourly.length} hourly readings are available for this date.</p>}
         <Outing meta={meta} key={selected.at} day={selected} advisory={advisory} clock={clock} />
-        <HourlyForecast day={selected} />
+        <HourlyForecast day={selected} clock={clock} />
       </div>
     </section>
     <AirForecast days={days} />

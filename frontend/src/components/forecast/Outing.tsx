@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Footprints, Sunrise, Sun } from 'lucide-react'
 import FamilyNote from './FamilyNote'
+import { wardrobeUrl } from '../../wardrobe/guidance'
 import { findStart, hasParticles, overlapMinutes } from '../../api/walk'
 import type { Metadata, Advisory, ForecastEntry } from '../../api/dashboard'
 
@@ -58,6 +59,9 @@ export default function Outing({ meta, day, advisory, clock }: {
           <strong className="block text-3xl">{slot.temperatureC}°C</strong>
           <p className="font-semibold">PM2.5 {hasParticles(slot) ? slot.pm25 + ' \u00b5g/m\u00b3' : 'unavailable'}</p>
           {minutes(slot.at) == null ? 'Timing unavailable' : minutes(slot.at) + ' of 30 min in advisory'}
+          <a className="flex min-h-12 items-center font-bold text-ocean underline" href={wardrobeUrl(slot.at)}>
+            Clothes for {time.format(new Date(slot.at))} IST
+          </a>
         </div>
       })}
     </div>

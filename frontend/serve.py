@@ -90,6 +90,7 @@ class App(SimpleHTTPRequestHandler):
             "/dashboard",
             "/forecast",
             "/sunlight",
+            "/wardrobe",
             "/family",
             "/profile",
             "/emergency",

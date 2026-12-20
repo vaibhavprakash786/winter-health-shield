@@ -16,6 +16,10 @@ export function EnvironmentalProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={{ revision, refresh }}>{children}</Context.Provider>
 }
 
+export function useForecastRevision() {
+  return useContext(Context).revision
+}
+
 export function RefreshForecast() {
   const { refresh } = useContext(Context)
   return <button className="control border border-ocean bg-white text-ocean" onClick={refresh}>Refresh forecast</button>

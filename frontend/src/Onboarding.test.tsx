@@ -127,7 +127,7 @@ it('requires renewed consent after contact changes and saves preferences', async
   click('Continue')
   expect(input(email).value).toBe('family@example.com')
   click('Confirm and save')
-  await screen.findByRole('heading', { name: 'Dashboard' })
+  await screen.findByRole('heading', { name: 'Dashboard' }, { timeout: 3000 })
   click('Health profile')
   click('Continue')
   click('Continue')

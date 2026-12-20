@@ -39,6 +39,40 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await click('Confirm and save')
     await expect(page.getByRole('meter', { name: 'US AQI' })).toBeVisible({ timeout: 30000 })
     await capture('dashboard')
+    await page.getByRole('link', { name: 'Open wardrobe' }).click()
+    await expect(page.getByLabel('Outdoor time')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('Why these clothes?')).toBeVisible()
+    await checkWidth()
+    const photo = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#e5f5ff'
+      ctx.fillRect(0, 0, 300, 150)
+      ctx.fillStyle = '#00685f'
+      ctx.fill(new Path2D('M90 45 L130 12 Q150 40 170 12 L210 45 L193 65 L182 55 V135 H118 V55 L107 65Z'))
+      return canvas.toDataURL().split(',')[1]!
+    })
+    const input = page.getByLabel('Outfit file')
+    await input.setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') })
+    await expect(page.getByRole('alert')).toContainText('decoded')
+    await input.setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') })
+    await click('Run demo scan')
+    await page.getByLabel(/Item 1/).selectOption('Shirt')
+    await click('Confirm item 1')
+    await page.getByLabel('Trousers', { exact: true }).selectOption('Not wearing')
+    await click('Compare outfit')
+    await expect(page.locator('p').filter({ hasText: 'Consider adding' })).toContainText('Full-length trousers')
+    await expect(page.getByLabel('Shirt', { exact: true })).toHaveValue('Confirmed')
+    await capture('wardrobe')
+    if (width === 1440) {
+      await page.setViewportSize({ width: 720, height: 450 })
+      await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 720)
+      await page.setViewportSize({ width, height: 900 })
+    }
+    await click('Remove photo')
+    await expect(page.getByAltText('Your selected outfit preview')).toHaveCount(0)
+    await page.goBack()
     await page.reload()
     await expect(page.getByText(/Hello, Test Walker/)).toBeVisible()
     await page.getByRole('main').getByText('Forecast and advisories').click()
@@ -48,6 +82,15 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.getByLabel('Note language').selectOption('hi')
     await expect(page.locator('p[lang="hi"]')).toContainText('Patna')
     await capture('forecast')
+    if (width === 1440) {
+      await page.getByRole('link', { name: /Clothes for .* IST/ }).first().click()
+      const at = new URL(page.url()).searchParams.get('at')!
+      expect(at).toBeTruthy()
+      await expect(page.getByLabel('Outdoor time')).toHaveValue(at)
+      await expect(page.getByText('Why these clothes?')).toBeVisible()
+      await page.goBack()
+      await expect(page.getByLabel('Usual start')).toBeVisible()
+    }
     if (width < 1024) {
       const menu = page.getByRole('button', { name: 'Menu' })
       await menu.focus()
