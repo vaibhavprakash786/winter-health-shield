@@ -39,6 +39,11 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await click('Confirm and save')
     await expect(page.getByRole('meter', { name: 'US AQI' })).toBeVisible({ timeout: 30000 })
     await capture('dashboard')
+    await click('हिन्दी')
+    await expect(page.getByText(/नमस्ते, Test Walker/)).toBeVisible()
+    await expect(page.getByRole('meter', { name: 'US AQI' })).toBeVisible()
+    await capture('dashboard-hi')
+    await click('English')
     await page.getByRole('link', { name: 'Open wardrobe' }).click()
     await expect(page.getByLabel('Outdoor time')).toBeVisible()
     await page.reload()
@@ -81,6 +86,17 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.getByLabel('Note language').selectOption('hi')
     await expect(page.locator('p[lang="hi"]')).toContainText('Patna')
     await capture('forecast')
+    const usual = await page.getByLabel('Usual start').inputValue()
+    await click('हिन्दी')
+    await expect(page.getByLabel('सामान्य शुरुआत', { exact: true })).toHaveValue(usual)
+    await capture('forecast-hi')
+    if (width === 1440) {
+      // Effective CSS viewport at 200% desktop zoom.
+      await page.setViewportSize({ width: 720, height: 450 })
+      await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 720)
+      await page.setViewportSize({ width, height: 900 })
+    }
+    await click('English')
     if (width === 1440) {
       await page.getByRole('link', { name: /Clothes for .* IST/ }).first().click()
       const at = new URL(page.url()).searchParams.get('at')!
@@ -136,6 +152,13 @@ for (const width of [320, 375, 768, 1024, 1440]) {
         await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 720)
       }
       expect(errors).toEqual([])
+    }
+    if (width === 1024) {
+      await click('हिन्दी')
+      await click('लॉग आउट')
+      await expect(page.getByLabel('भारतीय शहर')).toBeVisible()
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'hi-IN')
     }
   })
 }

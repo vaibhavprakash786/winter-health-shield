@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { account, type Account } from './api/account'
@@ -25,6 +26,7 @@ export function useAccount() {
 const guest = { session: null, profile: null }
 
 export function AccountProvider({ children, initial }: { children: ReactNode; initial?: Account }) {
+  const { display, t } = useLanguage()
   const [history] = useState(createHistory)
   const [state, setState] = useState(initial ?? guest)
   const [loading, setLoading] = useState(!initial)
@@ -74,7 +76,7 @@ export function AccountProvider({ children, initial }: { children: ReactNode; in
     },
   }
   return <Context.Provider value={actions}>
-    {error && <p className="panel text-warning" role="alert">{error}</p>}
-    {loading && pathname !== '/emergency' ? <p role="status" className="panel">Opening your account…</p> : children}
+    {error && <p className="panel text-warning" role="alert">{display(error)}</p>}
+    {loading && pathname !== '/emergency' ? <p role="status" className="panel">{t("Opening your account…")}</p> : children}
   </Context.Provider>
 }

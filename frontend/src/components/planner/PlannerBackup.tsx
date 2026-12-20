@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { useState } from 'react'
 import { apiFetch, cloud } from '../../api/transport'
 import type { BloodPressureReading, DailyActivityCompletion, HealthPlannerPreferences, MedicationRoutine } from '../../planner/types'
@@ -17,6 +18,7 @@ export default function PlannerBackup({ email, snapshot, restore }: {
   snapshot: Snapshot
   restore: (saved: Snapshot) => void
 }) {
+  const { display, t } = useLanguage()
   const [revision, setRevision] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,7 +27,7 @@ export default function PlannerBackup({ email, snapshot, restore }: {
 
   async function run(action: Action) {
     if (busy) return
-    if (action === 'delete' && !window.confirm('Delete the account backup? Entries on this page will stay.')) return
+    if (action === 'delete' && !window.confirm(display('Delete the account backup? Entries on this page will stay.'))) return
     setBusy(true)
     setMessage('')
     try {
@@ -46,7 +48,7 @@ export default function PlannerBackup({ email, snapshot, restore }: {
           setMessage('No backup found. Your current entries are unchanged.')
           return
         }
-        if (!window.confirm('Replace this page’s entries and checklist with your last account backup?')) return
+        if (!window.confirm(display('Replace this page’s entries and checklist with your last account backup?'))) return
         restore(data.snapshot)
       }
       setRevision(data.revision)
@@ -60,17 +62,16 @@ export default function PlannerBackup({ email, snapshot, restore }: {
   }
 
   return <section className="panel space-y-3">
-    <h2 className="text-2xl font-bold">Your private journal</h2>
-    <p>The checklist stays in this browser. Readings and medications clear when you leave this page.</p>
+    <h2 className="text-2xl font-bold">{t("Your private journal")}</h2>
+    <p>{t("The checklist stays in this browser. Readings and medications clear when you leave this page.")}</p>
     {cloud && email && <>
-      <p>Save a copy of your readings, medications, checklist settings and today’s progress to your account.
-        Restore it on another device. Only one backup is kept. Daily checkmarks reset at midnight IST.</p>
+      <p>{t("Save a copy of your readings, medications, checklist settings and today’s progress to your account. Restore it on another device. Only one backup is kept. Daily checkmarks reset at midnight IST.")}</p>
       <div className="flex flex-wrap gap-2">
-        <button className="primary" disabled={busy} onClick={() => run('save')}>Save account backup</button>
-        <button className="control bg-ice text-ocean" disabled={busy} onClick={() => run('restore')}>Restore backup</button>
-        {revision && <button className="control text-emergency" disabled={busy} onClick={() => run('delete')}>Delete backup</button>}
+        <button className="primary" disabled={busy} onClick={() => run('save')}>{t("Save account backup")}</button>
+        <button className="control bg-ice text-ocean" disabled={busy} onClick={() => run('restore')}>{t("Restore backup")}</button>
+        {revision && <button className="control text-emergency" disabled={busy} onClick={() => run('delete')}>{t("Delete backup")}</button>}
       </div>
-      <p role="status">{busy ? 'Contacting your account…' : saved && saved !== current ? 'Changes since your last backup. ' + message : message}</p>
+      <p role="status">{display(busy ? 'Contacting your account…' : saved && saved !== current ? t('Changes since your last backup.') + ' ' + display(message) : message)}</p>
     </>}
   </section>
 }

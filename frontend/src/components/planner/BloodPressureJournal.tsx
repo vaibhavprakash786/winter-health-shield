@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { useState, type FormEvent } from 'react'
 import { Activity, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
@@ -55,6 +56,7 @@ export default function BloodPressureJournal({ readings, setReadings }: {
   readings: BloodPressureReading[]
   setReadings: (update: (prev: BloodPressureReading[]) => BloodPressureReading[]) => void
 }) {
+  const { t, display, language } = useLanguage()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [systolic, setSystolic] = useState('')
   const [diastolic, setDiastolic] = useState('')
@@ -117,52 +119,51 @@ export default function BloodPressureJournal({ readings, setReadings }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="bp-journal-heading" className="flex items-center gap-2 text-2xl font-bold">
           <Activity className="shrink-0 text-pine" aria-hidden />
-          Blood Pressure Journal
+          {t("Blood Pressure Journal")}
         </h2>
 
       </div>
 
       <p className="rounded-xl border border-blue-200 bg-ice p-4 text-base text-navy">
-        This log does not
-        diagnose blood pressure or recommend medication changes—share readings with your doctor.
+        {t("This log does not diagnose blood pressure or recommend medication changes—share readings with your doctor.")}
       </p>
 
       <form onSubmit={handleSubmit} className="grid gap-3 rounded-2xl bg-ice/60 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="block">
-          <span className="text-base font-semibold">Systolic (mmHg)</span>
+          <span className="text-base font-semibold">{t("Systolic (mmHg)")}</span>
           <input
             type="number"
             inputMode="numeric"
             className="entry mt-1"
-            placeholder="e.g. 125"
+            placeholder={t("e.g. 125")}
             value={systolic}
             onChange={e => setSystolic(e.target.value)}
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Diastolic (mmHg)</span>
+          <span className="text-base font-semibold">{t("Diastolic (mmHg)")}</span>
           <input
             type="number"
             inputMode="numeric"
             className="entry mt-1"
-            placeholder="e.g. 80"
+            placeholder={t("e.g. 80")}
             value={diastolic}
             onChange={e => setDiastolic(e.target.value)}
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Pulse (BPM, optional)</span>
+          <span className="text-base font-semibold">{t("Pulse (BPM, optional)")}</span>
           <input
             type="number"
             inputMode="numeric"
             className="entry mt-1"
-            placeholder="e.g. 72"
+            placeholder={t("e.g. 72")}
             value={pulse}
             onChange={e => setPulse(e.target.value)}
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Date</span>
+          <span className="text-base font-semibold">{t("Date")}</span>
           <input
             type="date"
             className="entry mt-1"
@@ -171,7 +172,7 @@ export default function BloodPressureJournal({ readings, setReadings }: {
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Time</span>
+          <span className="text-base font-semibold">{t("Time")}</span>
           <input
             type="time" required
             className="entry mt-1"
@@ -181,13 +182,13 @@ export default function BloodPressureJournal({ readings, setReadings }: {
         </label>
         {error && (
           <p className="error sm:col-span-2 lg:col-span-5" role="alert">
-            {error}
+            {display(error)}
           </p>
         )}
         <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-5">
           <button type="submit" className="primary">
             <Plus size={18} aria-hidden />
-            {editingId ? 'Update reading' : 'Log reading'}
+            {display(editingId ? 'Update reading' : 'Log reading')}
           </button>
           {editingId && (
             <button
@@ -201,7 +202,7 @@ export default function BloodPressureJournal({ readings, setReadings }: {
               }}
               className="control border border-slate-300 bg-white text-navy"
             >
-              Cancel edit
+              {t("Cancel edit")}
             </button>
           )}
         </div>
@@ -209,7 +210,7 @@ export default function BloodPressureJournal({ readings, setReadings }: {
 
       {chartData.length > 0 && (
         <div className="rounded-2xl border border-blue-100 bg-white p-4">
-          <h3 className="mb-3 text-lg font-bold text-navy">Blood Pressure Trend (mmHg)</h3>
+          <h3 className="mb-3 text-lg font-bold text-navy">{t("Blood Pressure Trend (mmHg)")}</h3>
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
@@ -220,14 +221,14 @@ export default function BloodPressureJournal({ readings, setReadings }: {
                 <Line
                   type="monotone"
                   dataKey="systolic"
-                  name="Systolic (mmHg)"
+                  name={t("Systolic (mmHg)")}
                   stroke="#125593"
                   strokeWidth={2.5}
                 />
                 <Line
                   type="monotone"
                   dataKey="diastolic"
-                  name="Diastolic (mmHg)"
+                  name={t("Diastolic (mmHg)")}
                   stroke="#00685f"
                   strokeWidth={2.5}
                 />
@@ -238,7 +239,7 @@ export default function BloodPressureJournal({ readings, setReadings }: {
       )}
 
       {readings.length === 0 ? (
-        <p className="text-base text-slate-700">No blood pressure readings.</p>
+        <p className="text-base text-slate-700">{t("No blood pressure readings.")}</p>
       ) : (
         <ul className="space-y-2">
           {readings.map(r => (
@@ -248,12 +249,12 @@ export default function BloodPressureJournal({ readings, setReadings }: {
             >
               <div>
                 <p className="text-lg font-bold text-navy">
-                  {r.systolic}/{r.diastolic} mmHg
-                  {r.pulse != null ? ` · Pulse ${r.pulse} BPM` : ''}
+                  {display(r.systolic)}/{display(r.diastolic)} mmHg
+                  {display(r.pulse != null ? ` · ${t('Pulse')} ${r.pulse} BPM` : '')}
 
                 </p>
                 <p className="text-sm text-slate-600">
-                  {r.date} at {r.time}
+                  {language === 'hi-IN' ? new Date(r.date + 'T12:00:00+05:30').toLocaleDateString(language, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }) : r.date} {t("at")} {display(r.time)}
                   {r.notes ? ` · ${r.notes}` : ''}
                 </p>
               </div>
@@ -262,19 +263,19 @@ export default function BloodPressureJournal({ readings, setReadings }: {
                   type="button"
                   onClick={() => startEdit(r)}
                   className="control border border-blue-200 bg-ice text-base text-ocean"
-                  aria-label={`Edit reading ${r.systolic}/${r.diastolic}`}
+                  aria-label={display(`${t('Edit reading')} ${r.systolic}/${r.diastolic}`)}
                 >
                   <Pencil size={16} aria-hidden />
-                  Edit
+                  {t("Edit")}
                 </button>
                 <button
                   type="button"
                   onClick={() => removeReading(r.id)}
                   className="control border border-red-200 bg-white text-base text-emergency"
-                  aria-label={`Delete reading ${r.systolic}/${r.diastolic}`}
+                  aria-label={display(`${t('Delete reading')} ${r.systolic}/${r.diastolic}`)}
                 >
                   <Trash2 size={16} aria-hidden />
-                  Delete
+                  {t("Delete")}
                 </button>
               </div>
             </li>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ImagePlus, SwitchCamera, X } from 'lucide-react'
 
@@ -30,6 +31,7 @@ function stop(stream: MediaStream | null) {
 }
 
 export default function CameraPanel({ replace, upload, onPhoto }: Props) {
+  const { display, t } = useLanguage()
   const [phase, setPhase] = useState<Phase>('closed')
   const [error, setError] = useState('')
   const [multiple, setMultiple] = useState(false)
@@ -174,35 +176,35 @@ export default function CameraPanel({ replace, upload, onPhoto }: Props) {
     <div className="flex flex-wrap gap-3">
       <button ref={button} aria-expanded={phase !== 'closed'} aria-controls="camera-panel"
         className="control bg-pine text-white" onClick={() => phase === 'closed' ? open() : cancel()}>
-        <Camera aria-hidden />{phase === 'closed' ? 'Open camera' : 'Close camera'}
+        <Camera aria-hidden />{display(phase === 'closed' ? 'Open camera' : 'Close camera')}
       </button>
       <button className="control bg-ice text-ocean" onClick={() => { close(); upload() }}>
-        <ImagePlus aria-hidden />{replace ? 'Replace photo' : 'Upload photo'}
+        <ImagePlus aria-hidden />{display(replace ? 'Replace photo' : 'Upload photo')}
       </button>
     </div>
-    {error && <p role="alert" className="rounded-xl bg-orange-50 p-3 text-warning">{error} You can upload a photo or use the manual checklist.</p>}
-    <div id="camera-panel" role="region" aria-label="Outfit camera" ref={panel} tabIndex={-1}
+    {error && <p role="alert" className="rounded-xl bg-orange-50 p-3 text-warning">{display(error)} {t("You can upload a photo or use the manual checklist.")}</p>}
+    <div id="camera-panel" role="region" aria-label={t("Outfit camera")} ref={panel} tabIndex={-1}
       hidden={phase === 'closed'} className="scroll-mt-36 space-y-3 rounded-2xl bg-ice p-3">
-      <p role="status">{reviewing ? 'Camera off. Check your photo before using it.' :
+      <p role="status">{display(reviewing ? 'Camera off. Check your photo before using it.' :
         phase === 'starting' ? 'Starting camera… Allow video access when prompted.' :
-        'Live preview · Fit the whole outfit inside the guide, including shoes.'}</p>
+        'Live preview · Fit the whole outfit inside the guide, including shoes.')}</p>
       <div className="relative overflow-hidden rounded-xl bg-navy">
-        <video ref={video} hidden={reviewing} autoPlay muted playsInline aria-label="Live outfit preview"
+        <video ref={video} hidden={reviewing} autoPlay muted playsInline aria-label={t("Live outfit preview")}
           className="max-h-[55dvh] w-full object-contain" />
         {phase === 'live' && <div aria-hidden className="pointer-events-none absolute inset-[6%] rounded-xl border-2 border-dashed border-white/80" />}
-        <canvas ref={frame} hidden={!reviewing} role="img" aria-label="Captured outfit photo"
+        <canvas ref={frame} hidden={!reviewing} role="img" aria-label={t("Captured outfit photo")}
           className="max-h-[55dvh] w-full object-contain" />
       </div>
       <div className="flex flex-wrap gap-2">
         {phase === 'live' && <>
-          <button className="control bg-pine text-white" onClick={capture}><Camera aria-hidden />Capture photo</button>
-          {multiple && <button className="control bg-white text-ocean" onClick={() => open(true)}><SwitchCamera aria-hidden />Switch camera</button>}
+          <button className="control bg-pine text-white" onClick={capture}><Camera aria-hidden />{t("Capture photo")}</button>
+          {multiple && <button className="control bg-white text-ocean" onClick={() => open(true)}><SwitchCamera aria-hidden />{t("Switch camera")}</button>}
         </>}
         {reviewing && <>
-          <button className="control bg-pine text-white" disabled={phase === 'saving'} onClick={accept}>Use this photo</button>
-          <button className="control bg-white text-ocean" onClick={() => open()}>Retake photo</button>
+          <button className="control bg-pine text-white" disabled={phase === 'saving'} onClick={accept}>{t("Use this photo")}</button>
+          <button className="control bg-white text-ocean" onClick={() => open()}>{t("Retake photo")}</button>
         </>}
-        <button className="control text-ocean" onClick={cancel}><X aria-hidden />Cancel</button>
+        <button className="control text-ocean" onClick={cancel}><X aria-hidden />{t("Cancel")}</button>
       </div>
     </div>
   </div>

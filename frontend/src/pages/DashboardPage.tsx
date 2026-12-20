@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { EnvironmentalPanel, RefreshForecast } from '../context/EnvironmentalProvider'
 import { Link } from 'react-router-dom'
 import OtherPeriods from '../components/dashboard/OtherPeriods'
@@ -21,14 +22,15 @@ function Readings({ weather, air, meta }: import('../api/dashboard').DashboardRe
 }
 
 export default function DashboardPage() {
+  const { t, display } = useLanguage()
   const { profile, session } = useAccount()
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 wrap-anywhere">
-          <h1 className="text-3xl font-bold">Dashboard</h1>
+          <h1 className="text-3xl font-bold">{t("Dashboard")}</h1>
           {profile && <p className="mt-2 flex flex-wrap items-center gap-2">
-            Hello, {profile.name} <span className="flex min-w-0 items-center gap-1"><MapPin size={20} aria-hidden className="shrink-0" /> Profile city · {profile.city}</span>
+            {t("Hello,")} {profile.name} <span className="flex min-w-0 items-center gap-1"><MapPin size={20} aria-hidden className="shrink-0" /> {t("Profile city ·")} {profile.city}</span>
           </p>}
         </div>
         {profile && <RefreshForecast />}
@@ -37,7 +39,7 @@ export default function DashboardPage() {
         <EnvironmentalPanel activity={profile.activity} historical={data => <Readings {...data} />}>
           {data => <>
             <AdvisoryCard advisory={data.advisory} clock={data.meta.clock} />
-            {data.forecastIssued && <p className="text-base">Forecast issued {ist(data.forecastIssued)}</p>}
+            {data.forecastIssued && <p className="text-base">{t("Forecast issued")} {display(ist(data.forecastIssued))}</p>}
             <OtherPeriods data={data} />
             <Readings {...data} />
             <SunlightCard data={data} />
@@ -50,9 +52,9 @@ export default function DashboardPage() {
         <ProfileSummary profile={profile} />
         <AdvisoryHistory key={session?.email} />
       </> : <section className="panel">
-        <h2 className="text-2xl font-bold">Set up your profile</h2>
-        <p className="my-4">Save your city and preferences to see current conditions.</p>
-        <Link to="/profile" className="primary">Create profile</Link>
+        <h2 className="text-2xl font-bold">{t("Set up your profile")}</h2>
+        <p className="my-4">{t("Save your city and preferences to see current conditions.")}</p>
+        <Link to="/profile" className="primary">{t("Create profile")}</Link>
       </section>}
       <EmergencyCard />
     </div>

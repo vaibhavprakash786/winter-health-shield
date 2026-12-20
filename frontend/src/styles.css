@@ -9,7 +9,16 @@
   --color-emergency: #ab192d;
 }
 
+:lang(hi):is(h1,h2,h3,.eyebrow,.heading,button,a) { letter-spacing: normal; line-height: 1.45; }
+
 @layer base {
+  html:lang(hi) body { font-family: "Nirmala UI", "Noto Sans Devanagari", Mangal, system-ui, sans-serif; }
+
+  header, footer, .control, .primary { overflow-wrap: anywhere; }
+  .control, .primary { max-width: 100%; white-space: normal; }
+  @media (width < 40rem) {
+    .app-shell header { position: static; }
+  }
   body { font-family: "Segoe UI", system-ui, sans-serif; }
   h1, h2 { text-wrap: balance; letter-spacing: -.025em; }
   body { @apply bg-ice text-navy text-lg leading-relaxed; }

@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
 import CameraPanel from './CameraPanel'
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function Scanner({ provider, confirm }: Props) {
+  const { t, display } = useLanguage()
   const [photo, setPhoto] = useState<{ file: File; url: string }>()
   const [result, setResult] = useState<ClothingScanResult>()
   const [busy, setBusy] = useState('')
@@ -61,27 +63,27 @@ export default function Scanner({ provider, confirm }: Props) {
     }
   }
   return <section className="panel space-y-4" aria-labelledby="scanner">
-    <h2 id="scanner" className="flex items-center gap-3 text-2xl font-bold"><ScanLine aria-hidden />Smart Clothes Scanner</h2>
-    <p className="rounded-xl bg-amber-50 p-4 text-warning">Your preview stays on this device.{provider && ' Only “Send photo for analysis” shares this image with AWS Rekognition. Use clothing-only photos without faces or private details. Review each suggestion.'}</p>
-    <p>Use the preview to check your outfit or skip straight to the checklist. JPEG, PNG or WebP up to 10 MB.</p>
-    <input hidden aria-label="Outfit file" type="file" accept={accepted} ref={picker} onChange={e => {
+    <h2 id="scanner" className="flex items-center gap-3 text-2xl font-bold"><ScanLine aria-hidden />{t("Smart Clothes Scanner")}</h2>
+    <p className="rounded-xl bg-amber-50 p-4 text-warning">{t("Your preview stays on this device.")}{display(provider && ' Only “Send photo for analysis” shares this image with AWS Rekognition. Use clothing-only photos without faces or private details. Review each suggestion.')}</p>
+    <p>{t("Use the preview to check your outfit or skip straight to the checklist. JPEG, PNG or WebP up to 10 MB.")}</p>
+    <input hidden aria-label={t("Outfit file")} type="file" accept={accepted} ref={picker} onChange={e => {
       void select(e.currentTarget.files?.[0])
       e.currentTarget.value = ''
     }} />
     <CameraPanel replace={!!photo} upload={() => picker.current?.click()} onPhoto={select} />
     {photo && <>
-      <img className="max-h-72 w-full rounded-xl bg-ice object-contain" alt="Your selected outfit preview" src={photo.url} />
+      <img className="max-h-72 w-full rounded-xl bg-ice object-contain" alt={t("Your selected outfit preview")} src={photo.url} />
       <div className="flex flex-wrap gap-2">
-        {provider && <button className="primary bg-pine" disabled={!!busy} onClick={scan}>Send photo for analysis</button>}
-        <button className="control text-ocean underline" onClick={reset}>Remove photo</button>
+        {provider && <button className="primary bg-pine" disabled={!!busy} onClick={scan}>{t("Send photo for analysis")}</button>}
+        <button className="control text-ocean underline" onClick={reset}>{t("Remove photo")}</button>
       </div>
-      <p className="text-base">Removing the photo keeps your confirmed checklist.</p>
+      <p className="text-base">{t("Removing the photo keeps your confirmed checklist.")}</p>
     </>}
-    {busy && <p role="status">{busy}</p>}
-    {error && <p role="alert" className="text-warning">{error}</p>}
+    {busy && <p role="status">{display(busy)}</p>}
+    {error && <p role="alert" className="text-warning">{display(error)}</p>}
     {result && <div className="space-y-3">
-      <h3 className="text-xl font-bold">Model detections · Review each item</h3>
-      {!result.detections.length && <p>No garments detected. Add items manually.</p>}
+      <h3 className="text-xl font-bold">{t("Model detections · Review each item")}</h3>
+      {!result.detections.length && <p>{t("No garments detected. Add items manually.")}</p>}
       {result.detections.map((item, i) => {
         const label = reviewLabel(item)
         return <form key={i} className="rounded-xl bg-ice p-3" onSubmit={e => {
@@ -89,14 +91,14 @@ export default function Scanner({ provider, confirm }: Props) {
           const chosen = garments.find(g => g === new FormData(e.currentTarget).get('item'))
           if (chosen) confirm(chosen, chosen !== label ? 'Manual correction' : 'Model suggestion confirmed')
         }}>
-          <label className="block">Item {i + 1} · {label === 'Unknown' ? 'Cannot determine' : label}
-            {result.source === 'model' && item.confidence != null && ' · Model confidence ' + Math.round(item.confidence * 100) + '%'}
+          <label className="block">{t("Item")} {display(i + 1)} · {display(label === 'Unknown' ? 'Cannot determine' : label)}
+            {result.source === 'model' && item.confidence != null && ' ' + t('· Model confidence') + ' ' + Math.round(item.confidence * 100) + '%'}
             <select className="entry" name="item" required defaultValue={label === 'Unknown' ? '' : label}>
-              <option value="">Unknown or unobservable</option>
-              {garments.map(g => <option key={g}>{g}</option>)}
+              <option value="">{t("Unknown or unobservable")}</option>
+              {garments.map(g => <option key={g} value={g}>{display(g)}</option>)}
             </select>
           </label>
-          <button className="control text-pine underline">Confirm item {i + 1}</button>
+          <button className="control text-pine underline">{t("Confirm item")} {display(i + 1)}</button>
         </form>
       })}
     </div>}

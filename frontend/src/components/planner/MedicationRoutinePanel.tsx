@@ -1,3 +1,4 @@
+import { useLanguage } from '../../language'
 import { useState, type FormEvent } from 'react'
 import { CheckCircle2, Circle, Pill, Plus, Trash2 } from 'lucide-react'
 import { formatTime12h } from '../../planner/ist'
@@ -7,8 +8,9 @@ export default function MedicationRoutinePanel({ items, setItems }: {
   items: MedicationRoutine[]
   setItems: (update: (prev: MedicationRoutine[]) => MedicationRoutine[]) => void
 }) {
+  const { t, display } = useLanguage()
   const [name, setName] = useState('')
-  const [schedule, setSchedule] = useState('Once daily (as prescribed)')
+  const [schedule, setSchedule] = useState<string>()
   const [reminderTime, setReminderTime] = useState('08:00')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
@@ -24,7 +26,7 @@ export default function MedicationRoutinePanel({ items, setItems }: {
       {
         id: 'med-' + Date.now().toString(36),
         name: name.trim(),
-        schedule: schedule.trim() || 'Clinician-prescribed schedule',
+        schedule: (schedule ?? t('Once daily (as prescribed)')).trim() || t('Clinician-prescribed schedule'),
         reminderTime,
         takenToday: false,
         notes: notes.trim() || undefined,
@@ -48,16 +50,13 @@ export default function MedicationRoutinePanel({ items, setItems }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="med-routine-heading" className="flex items-center gap-2 text-2xl font-bold">
           <Pill className="shrink-0 text-pine" aria-hidden />
-          Medication Routine
+          {t("Medication Routine")}
         </h2>
 
       </div>
 
       <p className="rounded-xl border border-blue-200 bg-ice p-4 text-base text-navy">
-        Track only your existing clinician-prescribed routine. Winter Heart Shield never recommends
-        medicines, dosages, or schedule changes, and does not send background push or SMS
-        notifications. If you miss a dose, follow your doctor or pharmacist’s instructions—never double
-        a dose on your own.
+        {t("Track only your existing clinician-prescribed routine. Winter Heart Shield never recommends medicines, dosages, or schedule changes, and does not send background push or SMS notifications. If you miss a dose, follow your doctor or pharmacist’s instructions—never double a dose on your own.")}
       </p>
 
       <ul className="space-y-3">
@@ -73,7 +72,7 @@ export default function MedicationRoutinePanel({ items, setItems }: {
                 type="button"
                 role="checkbox"
                 aria-checked={item.takenToday}
-                aria-label={`Acknowledge ${item.name} taken today`}
+                aria-label={display(`${t('Acknowledge')} ${item.name} ${t('taken today')}`)}
                 onClick={() => toggleTaken(item.id)}
                 className={`inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl border-2 ${
                   item.takenToday
@@ -89,7 +88,7 @@ export default function MedicationRoutinePanel({ items, setItems }: {
 
                 </p>
                 <p className="text-base text-slate-700">
-                  {item.schedule} · Planned time: {formatTime12h(item.reminderTime)}
+                  {item.schedule} {t("· Planned time:")} {display(formatTime12h(item.reminderTime))}
                 </p>
                 {item.notes && <p className="text-sm text-slate-600">{item.notes}</p>}
               </div>
@@ -98,10 +97,10 @@ export default function MedicationRoutinePanel({ items, setItems }: {
               type="button"
               onClick={() => removeItem(item.id)}
               className="control border border-red-200 bg-white text-base text-emergency"
-              aria-label={`Remove ${item.name}`}
+              aria-label={display(`${t('Remove')} ${item.name}`)}
             >
               <Trash2 size={16} aria-hidden />
-              Remove
+              {t("Remove")}
             </button>
           </li>
         ))}
@@ -109,26 +108,26 @@ export default function MedicationRoutinePanel({ items, setItems }: {
 
       <form onSubmit={handleAdd} className="grid gap-3 rounded-2xl bg-ice/60 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="block">
-          <span className="text-base font-semibold">Medication name</span>
+          <span className="text-base font-semibold">{t("Medication name")}</span>
           <input
             type="text"
             className="entry mt-1"
-            placeholder="Your prescribed medicine"
+            placeholder={t("Your prescribed medicine")}
             value={name}
             onChange={e => setName(e.target.value)}
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Prescribed schedule</span>
+          <span className="text-base font-semibold">{t("Prescribed schedule")}</span>
           <input
             type="text"
             className="entry mt-1"
-            value={schedule}
+            value={schedule ?? t('Once daily (as prescribed)')}
             onChange={e => setSchedule(e.target.value)}
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Reminder time (IST)</span>
+          <span className="text-base font-semibold">{t("Reminder time (IST)")}</span>
           <input
             type="time" required
             className="entry mt-1"
@@ -137,24 +136,24 @@ export default function MedicationRoutinePanel({ items, setItems }: {
           />
         </label>
         <label className="block">
-          <span className="text-base font-semibold">Notes (optional)</span>
+          <span className="text-base font-semibold">{t("Notes (optional)")}</span>
           <input
             type="text"
             className="entry mt-1"
-            placeholder="e.g. With breakfast"
+            placeholder={t("e.g. With breakfast")}
             value={notes}
             onChange={e => setNotes(e.target.value)}
           />
         </label>
         {error && (
           <p className="error sm:col-span-2 lg:col-span-4" role="alert">
-            {error}
+            {display(error)}
           </p>
         )}
         <div className="sm:col-span-2 lg:col-span-4">
           <button type="submit" className="primary">
             <Plus size={18} aria-hidden />
-            Add to routine
+            {t("Add to routine")}
           </button>
         </div>
       </form>
