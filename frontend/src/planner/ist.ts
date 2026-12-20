@@ -1,4 +1,6 @@
 const IST_ZONE = 'Asia/Kolkata'
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 
 function toDate(clock?: string | Date): Date {
   if (clock instanceof Date && Number.isFinite(clock.getTime())) return clock
@@ -54,6 +56,16 @@ export function currentIstMinutes(clock?: string | Date): number {
   const hour = Number(parts.find(p => p.type === 'hour')?.value ?? '0')
   const minute = Number(parts.find(p => p.type === 'minute')?.value ?? '0')
   return hour * 60 + minute
+}
+
+/**
+ * Returns milliseconds remaining until the next 00:00:00 in Asia/Kolkata (UTC+05:30).
+ */
+export function msUntilNextIstMidnight(now: Date = new Date()): number {
+  const istMs = now.getTime() + IST_OFFSET_MS
+  const msIntoDay = ((istMs % DAY_MS) + DAY_MS) % DAY_MS
+  const remaining = DAY_MS - msIntoDay
+  return remaining > 0 ? remaining : DAY_MS
 }
 
 export function parseTimeMinutes(hhmm: string): number {

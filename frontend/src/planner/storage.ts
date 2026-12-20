@@ -88,14 +88,6 @@ export function createLocalPlannerStorage(): HealthPlannerStorageProvider {
       const storage = getStorage()
       if (!storage) return
       try {
-        // Remove previous dates for this account to keep storage tidy and prevent stale day carry-over
-        const accountPrefix = `${PREFIX}.${accountKey}.completions.`
-        for (let i = storage.length - 1; i >= 0; i--) {
-          const k = storage.key(i)
-          if (k && k.startsWith(accountPrefix) && k !== key) {
-            storage.removeItem(k)
-          }
-        }
         storage.setItem(key, JSON.stringify(completions))
       } catch {
         // Fallback already stored in memory

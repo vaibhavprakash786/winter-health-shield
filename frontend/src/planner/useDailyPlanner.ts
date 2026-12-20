@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildDailyPlan, calculateProgress } from './defaults'
-import { istDateKey } from './ist'
+import { istDateKey, msUntilNextIstMidnight } from './ist'
 import { accountStorageKey, defaultPlannerStorage } from './storage'
 import type {
   DailyActivityCompletion,
@@ -16,7 +16,7 @@ export function useDailyPlanner(
   storage: HealthPlannerStorageProvider = defaultPlannerStorage,
 ) {
   const accountKey = useMemo(() => accountStorageKey(accountEmail), [accountEmail])
-  const dateIst = useMemo(() => istDateKey(clock), [clock])
+  const [dateIst, setDateIst] = useState<string>(() => istDateKey(clock))
 
   const [prefs, setPrefs] = useState<HealthPlannerPreferences>(() =>
     storage.loadPreferences(accountKey),
@@ -24,6 +24,51 @@ export function useDailyPlanner(
   const [completions, setCompletions] = useState<Record<string, DailyActivityCompletion>>(() =>
     storage.loadCompletions(accountKey, dateIst),
   )
+
+  // Keep IST date synchronized across midnight rollover, browser sleep, tab visibility, and window focus.
+  useEffect(() => {
+    if (clock) {
+      setDateIst(istDateKey(clock))
+      return
+    }
+
+    let timerId: number | undefined
+    let active = true
+
+    const syncDate = () => {
+      if (!active) return
+      const current = istDateKey()
+      setDateIst(prev => (prev === current ? prev : current))
+    }
+
+    const scheduleNextMidnight = () => {
+      if (!active) return
+      const delay = msUntilNextIstMidnight() + 50
+      timerId = window.setTimeout(() => {
+        syncDate()
+        scheduleNextMidnight()
+      }, delay)
+    }
+
+    syncDate()
+    scheduleNextMidnight()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncDate()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('focus', syncDate)
+
+    return () => {
+      active = false
+      if (timerId !== undefined) window.clearTimeout(timerId)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('focus', syncDate)
+    }
+  }, [clock])
 
   useEffect(() => {
     setPrefs(storage.loadPreferences(accountKey))
@@ -47,13 +92,23 @@ export function useDailyPlanner(
         prev: Record<string, DailyActivityCompletion>,
       ) => Record<string, DailyActivityCompletion>,
     ) => {
+      const liveDateIst = clock ? istDateKey(clock) : istDateKey()
+      if (liveDateIst !== dateIst) {
+        // Prevent stale-date writes if midnight passed before React flushed state.
+        setDateIst(liveDateIst)
+        const freshBase = storage.loadCompletions(accountKey, liveDateIst)
+        const next = updater(freshBase)
+        storage.saveCompletions(accountKey, liveDateIst, next)
+        setCompletions(next)
+        return
+      }
       setCompletions(prev => {
         const next = updater(prev)
         storage.saveCompletions(accountKey, dateIst, next)
         return next
       })
     },
-    [accountKey, dateIst, storage],
+    [accountKey, clock, dateIst, storage],
   )
 
   const plan = useMemo(

@@ -70,7 +70,7 @@ export default function HeartHealthPage() {
           <p className="font-semibold text-navy">Hello, {greetingName}</p>
           <p className="flex items-center gap-2 text-navy">
             <Calendar size={20} className="shrink-0 text-pine" aria-hidden />
-            <span>{formatIstDate()} (IST)</span>
+            <span>{formatIstDate(`${plan.dateIst}T12:00:00+05:30`)} (IST)</span>
           </p>
           <p className="flex items-center gap-2 text-navy">
             <MapPin size={20} className="shrink-0 text-pine" aria-hidden />
