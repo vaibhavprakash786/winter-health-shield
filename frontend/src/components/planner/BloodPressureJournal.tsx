@@ -214,22 +214,22 @@ export default function BloodPressureJournal({ readings, setReadings }: {
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                <YAxis domain={[40, 200]} tick={{ fontSize: 12 }} unit=" mmHg" />
-                <Tooltip />
-                <Line
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                <XAxis stroke="var(--ink)" dataKey="label" tick={{ fontSize: 12 }} />
+                <YAxis stroke="var(--ink)" domain={[40, 200]} tick={{ fontSize: 12 }} unit=" mmHg" />
+                <Tooltip isAnimationActive={false} contentStyle={{ background: 'var(--surface)', borderColor: 'var(--line)' }} />
+                <Line isAnimationActive={false}
                   type="monotone"
                   dataKey="systolic"
                   name={t("Systolic (mmHg)")}
-                  stroke="#125593"
+                  stroke="var(--chart-low)"
                   strokeWidth={2.5}
                 />
-                <Line
+                <Line isAnimationActive={false}
                   type="monotone"
                   dataKey="diastolic"
                   name={t("Diastolic (mmHg)")}
-                  stroke="#00685f"
+                  stroke="var(--chart-high)"
                   strokeWidth={2.5}
                 />
               </LineChart>

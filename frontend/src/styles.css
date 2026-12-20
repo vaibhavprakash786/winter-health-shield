@@ -1,12 +1,24 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
-  --color-ice: #eff7fc;
-  --color-navy: #102e4b;
-  --color-ocean: #125593;
-  --color-pine: #00685f;
-  --color-warning: #984100;
-  --color-emergency: #ab192d;
+  --color-ice: var(--canvas);
+  --color-navy: var(--ink);
+  --color-ocean: var(--link);
+  --color-pine: var(--teal);
+  --color-warning: var(--caution);
+  --color-emergency: var(--danger);
+  --background-color-white: var(--surface);
+  --background-color-blue-100: light-dark(#dbeafe, #253e59);
+  --border-color-blue-100: var(--line);
+  --background-color-navy: #102e4b;
+  --background-color-ocean: var(--action);
+  --background-color-pine: #08655e;
+  --background-color-warning: #92400e;
+  --background-color-emergency: #ae1c30;
+  --radius-xl: var(--control-radius);
+  --radius-2xl: var(--panel-radius);
+  --shadow-sm: var(--elevation);
 }
 
 :lang(hi):is(h1,h2,h3,.eyebrow,.heading,button,a) { letter-spacing: normal; line-height: 1.45; }
@@ -19,10 +31,10 @@
   @media (width < 40rem) {
     .app-shell header { position: static; }
   }
-  body { font-family: "Segoe UI", system-ui, sans-serif; }
+  body { font-family: var(--font-ui); }
   h1, h2 { text-wrap: balance; letter-spacing: -.025em; }
-  body { @apply bg-ice text-navy text-lg leading-relaxed; }
-  :focus-visible { @apply outline-4 outline-offset-3 outline-ocean; }
+  body { @apply bg-ice text-navy; font-size: var(--body-size); line-height: 1.6; }
+  :focus-visible { outline: var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 3px var(--surface); }
   button:enabled { cursor: pointer; }
   button:disabled { cursor: wait; opacity: .75; }
 }
@@ -60,7 +72,7 @@
   .links a { @apply inline-flex min-h-12 items-center hover:underline; }
   footer :focus-visible { @apply outline-white; }
   .winter {
-    background: var(--color-ice) url('./assets/winter.svg') center bottom / 100% 100% no-repeat;
+    background: linear-gradient(var(--sky-shade), var(--sky-shade)), url('./assets/winter.svg') center bottom / 100% 100% no-repeat;
   }
   .steps li:not(:last-child)::after {
     content: "";
@@ -68,8 +80,8 @@
   }
   @media (width < 64rem) {
     .winter {
-      background-image: linear-gradient(var(--color-ice), transparent 28%), url('./assets/winter.svg');
-      background-size: 170% 52%;
+      background-image: linear-gradient(var(--canvas) 48%, var(--sky-shade) 66%), url('./assets/winter.svg');
+      background-size: cover, 170% 52%;
       background-position: right bottom;
     }
   }

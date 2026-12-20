@@ -15,15 +15,15 @@ export default function DailyForecastChart({ days, selected, coldDays, choose }:
           const day = days.find(item => item.date === state.activeLabel)
           if (day) choose(day)
         }}>
-          <CartesianGrid stroke="#d2e5f3" vertical={false} />
-          <XAxis tickFormatter={value => display(String(value))} dataKey="date" stroke="#102e4b" tick={{ fontSize: 14 }} minTickGap={10} />
-          <YAxis width={40} unit="°" stroke="#102e4b" tick={{ fontSize: 14 }} />
-          <Tooltip labelFormatter={value => display(String(value))} cursor={{ stroke: '#14559a' }} />
-          {start && end && <ReferenceArea x1={start.date} x2={end.date} fill="#ffedd5" fillOpacity={0.85} />}
-          <ReferenceLine x={selected.date} stroke="#102e4b" strokeDasharray="4 4" />
-          <Line name={t("Minimum")} unit="°C" dataKey="lowC" stroke="#14559a" strokeWidth={3} isAnimationActive={false} />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+          <XAxis tickFormatter={value => display(String(value))} dataKey="date" stroke="var(--ink)" tick={{ fontSize: 14 }} minTickGap={10} />
+          <YAxis width={40} unit="°" stroke="var(--ink)" tick={{ fontSize: 14 }} />
+          <Tooltip isAnimationActive={false} contentStyle={{ background: 'var(--surface)', borderColor: 'var(--line)' }} labelFormatter={value => display(String(value))} cursor={{ stroke: 'var(--chart-low)' }} />
+          {start && end && <ReferenceArea x1={start.date} x2={end.date} fill="var(--chart-window)" fillOpacity={0.85} />}
+          <ReferenceLine x={selected.date} stroke="var(--ink)" strokeDasharray="4 4" />
+          <Line name={t("Minimum")} unit="°C" dataKey="lowC" stroke="var(--chart-low)" strokeWidth={3} isAnimationActive={false} />
           {days.some(day => day.highC != null) &&
-            <Line name={t("Maximum")} unit="°C" dataKey="highC" stroke="#00685f" strokeDasharray="7 4"
+            <Line name={t("Maximum")} unit="°C" dataKey="highC" stroke="var(--chart-high)" strokeDasharray="7 4"
               strokeWidth={3} isAnimationActive={false} />}
         </LineChart>
       </ResponsiveContainer>

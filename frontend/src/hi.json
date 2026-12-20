@@ -1045,5 +1045,16 @@
   "Show confirm password": "पासवर्ड की पुष्टि दिखाएँ",
   "Hide confirm password": "पासवर्ड की पुष्टि छिपाएँ",
   "Show new password": "नया पासवर्ड दिखाएँ",
-  "Hide new password": "नया पासवर्ड छिपाएँ"
+  "Hide new password": "नया पासवर्ड छिपाएँ",
+  "Display settings": "स्क्रीन की सेटिंग",
+  "Close": "बंद करें",
+  "Appearance": "रंग योजना",
+  "System": "डिवाइस के अनुसार",
+  "Light": "हल्का",
+  "Dark": "गहरा",
+  "Larger text": "बड़े अक्षर",
+  "Reduce motion": "एनिमेशन कम करें",
+  "Changes apply until you reload.": "पेज फिर से खोलने तक ही बदलाव लागू रहेंगे।",
+  "These settings apply to this browser.": "ये सेटिंग इसी ब्राउज़र पर लागू होती हैं।",
+  "Done": "हो गया"
 }
