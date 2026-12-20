@@ -1,12 +1,14 @@
 # Winter Heart Shield | AWS SAM
 
+For private staging follow the [staging checklist](STAGING.md) first. The default hosting, public routes and self-registration need an access decision before deployment.
+
 Run from the repository root with Python 3.13, Node 24 and PowerShell. Use integration/release. See [Member 3 release checklist](../frontend/handoff/member-3.md) for staging and production gates. Local accounts use SQLite. Cloud accounts use Cognito and DynamoDB. No local credentials or profiles are migrated.
 
 ## Build
 
 ```powershell
 python -m venv .sam-tools
-.sam-tools/Scripts/python.exe -m pip install aws-sam-cli cfn-lint
+.sam-tools/Scripts/python.exe -m pip install -r scripts/sam-windows-py313.txt
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 $env:Path = (Resolve-Path .venv/Scripts).Path + ";" + $env:Path
 python backend/stage.py
