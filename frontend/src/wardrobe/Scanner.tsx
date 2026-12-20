@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, ImagePlus, ScanLine } from 'lucide-react'
+import { ScanLine } from 'lucide-react'
+import CameraPanel from './CameraPanel'
 import { accepted, preview } from './image'
 import { demoProvider, reviewLabel } from './recognition'
 import { garments, type ClothingRecognitionProvider, type ClothingScanResult, type Garment } from './types'
@@ -15,14 +16,7 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const request = useRef(0)
-  const camera = useRef<HTMLInputElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const input = camera.current
-    const cancelled = () => setError('No camera photo received. Upload a photo or use the checklist.')
-    input?.addEventListener('cancel', cancelled)
-    return () => input?.removeEventListener('cancel', cancelled)
-  }, [])
   useEffect(() => () => { request.current++ }, [])
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
 
@@ -33,9 +27,7 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
     setError('')
     setBusy('')
   }
-  async function select(input: HTMLInputElement) {
-    const file = input.files?.[0]
-    input.value = ''
+  async function select(file?: File) {
     if (!file) return
     reset()
     const id = request.current
@@ -72,16 +64,11 @@ export default function Scanner({ provider = demoProvider, confirm }: Props) {
     <h2 id="scanner" className="flex items-center gap-3 text-2xl font-bold"><ScanLine aria-hidden />Smart Clothes Scanner</h2>
     <p className="rounded-xl bg-amber-50 p-4 text-warning"><strong>Demonstration scanner.</strong> Fixed examples only. Your photo stays on this device and is never analysed or uploaded.</p>
     <p>Use the preview to check your outfit or skip straight to the checklist. JPEG, PNG or WebP up to 10 MB.</p>
-    <input hidden aria-label="Outfit file" type="file" accept={accepted} ref={picker} onChange={e => select(e.currentTarget)} />
-    <input hidden aria-label="Camera file" type="file" capture="environment" accept={accepted} ref={camera}
-      onChange={e => select(e.currentTarget)} />
-    <div className="flex flex-wrap gap-3">
-      <button className="control bg-pine text-white" onClick={() => picker.current?.click()}>
-        <ImagePlus aria-hidden />{photo ? 'Replace photo' : 'Upload photo'}
-      </button>
-      <button className="control bg-ice text-ocean" onClick={() => camera.current?.click()}><Camera aria-hidden />Take photo</button>
-    </div>
-    <p className="text-base">On supported phones, allow camera access when prompted. If denied or unavailable, use a saved photo or the manual checklist.</p>
+    <input hidden aria-label="Outfit file" type="file" accept={accepted} ref={picker} onChange={e => {
+      void select(e.currentTarget.files?.[0])
+      e.currentTarget.value = ''
+    }} />
+    <CameraPanel replace={!!photo} upload={() => picker.current?.click()} onPhoto={select} />
     {photo && <>
       <img className="max-h-72 w-full rounded-xl bg-ice object-contain" alt="Your selected outfit preview" src={photo.url} />
       <div className="flex flex-wrap gap-2">
