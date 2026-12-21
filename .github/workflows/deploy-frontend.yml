@@ -20,11 +20,7 @@ jobs:
     env:
       AWS_REGION: ap-south-1
       GATEWAY_FUNCTION_NAME: winter-heart-shield-staging-site-Gateway-1MQQoz1GFQlJ
-      VITE_API_URL: https://byojdk3yue.execute-api.ap-south-1.amazonaws.com
-      VITE_USER_POOL_ID: ap-south-1_B37Yl6XZj
-      VITE_USER_POOL_CLIENT_ID: 4lkngomvc6aa0sh34kcubmsgos
-      VITE_SCANS: "true"
-      VITE_ALERTS: "true"
+      API_BASE_URL: https://byojdk3yue.execute-api.ap-south-1.amazonaws.com
 
     steps:
       - name: Checkout repository
@@ -47,6 +43,12 @@ jobs:
 
       - name: Build production frontend bundle
         run: npm run build --prefix frontend -- --outDir dist-cloud
+        env:
+          VITE_API_URL: ${{ env.API_BASE_URL }}
+          VITE_USER_POOL_ID: ap-south-1_B37Yl6XZj
+          VITE_USER_POOL_CLIENT_ID: 4lkngomvc6aa0sh34kcubmsgos
+          VITE_SCANS: "true"
+          VITE_ALERTS: "true"
 
       - name: Package public SPA Lambda bundle
         run: |
@@ -74,12 +76,12 @@ jobs:
 
       - name: Smoke-check live public URL
         run: |
-          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "${VITE_API_URL}/")
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "${API_BASE_URL}/")
           echo "GET / -> HTTP ${STATUS}"
           test "${STATUS}" -eq 200
-          HEALTH=$(curl -sS -o /dev/null -w "%{http_code}" "${VITE_API_URL}/api/health")
+          HEALTH=$(curl -sS -o /dev/null -w "%{http_code}" "${API_BASE_URL}/api/health")
           echo "GET /api/health -> HTTP ${HEALTH}"
           test "${HEALTH}" -eq 200
-          PRIV=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "${VITE_API_URL}/api/session")
+          PRIV=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "${API_BASE_URL}/api/session")
           echo "POST /api/session (unauth) -> HTTP ${PRIV}"
           test "${PRIV}" -eq 401
